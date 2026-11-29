@@ -798,19 +798,19 @@
                         if (!tieneDistanciaMinima(t, id)) return false;
                         const esCartas = esTerritorioCartas(t);
                         if (esCitaCartas !== esCartas) return false;
-                        if (esCitaCartas) return true;
 
                         const cfg = state.configTerritorios[t] || { frecuencia: 4, disponibilidad: createDefaultTerDisp(), mesesActivos: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] };
                         if (!cfg.mesesActivos) cfg.mesesActivos = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+
+                        const dispDia = cfg.disponibilidad[diaNum];
+                        if (turno === 'M' && !dispDia.m) return false;
+                        if (turno === 'T' && !dispDia.t) return false;
+                        if (esCitaCartas) return true;
 
                         // Validar si el territorio está activo para el mes de la fecha actual
                         if (!cfg.mesesActivos.includes(mesActual)) return false;
 
                         if (conteoMensual[t] >= cfg.frecuencia) return false;
-
-                        const dispDia = cfg.disponibilidad[diaNum];
-                        if (turno === 'M' && !dispDia.m) return false;
-                        if (turno === 'T' && !dispDia.t) return false;
 
                         return true;
                     });
