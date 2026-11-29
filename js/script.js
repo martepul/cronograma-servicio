@@ -797,7 +797,7 @@
                         if (usadosHoyTer.includes(t)) return false;
                         if (!tieneDistanciaMinima(t, id)) return false;
                         const esCartas = esTerritorioCartas(t);
-                        if (reglaCartasActiva && esCitaCartas !== esCartas) return false;
+                        if (esCitaCartas !== esCartas) return false;
                         if (esCitaCartas) return true;
 
                         const cfg = state.configTerritorios[t] || { frecuencia: 4, disponibilidad: createDefaultTerDisp(), mesesActivos: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] };
