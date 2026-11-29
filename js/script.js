@@ -661,7 +661,16 @@
         if (requiereMinisterial && !state.conductores.some(conductor => conductor.designacion === 'ministerial')) {
             return alert('Designa al menos un conductor como ministerial para la última fecha de fin de semana del mes.');
         }
-        const conteoMensual = {};
+        const conteoMensual = new Map();
+        const registrarUsoMensual = (territorio, fecha) => {
+            if (!territorio) return;
+            const mes = fecha.slice(0, 7);
+            if (!conteoMensual.has(mes)) conteoMensual.set(mes, new Map());
+            const conteos = conteoMensual.get(mes);
+            conteos.set(territorio, (conteos.get(territorio) || 0) + 1);
+        };
+        const obtenerUsoMensual = (territorio, fecha) =>
+            conteoMensual.get(fecha.slice(0, 7))?.get(territorio) || 0;
         const todosTer = getRangoTerritorios();
         const reglaCartasActiva = state.reglasGeneracion.cartas.activa;
         const fechasCartas = fechas.filter(esFechaCartas);
@@ -683,9 +692,6 @@
             return alert("No hay un territorio “Cartas” vinculado a un lugar. Añádelo en la pestaña “Lugares y territorios”.");
         }
 
-        // Inicializar conteo
-        todosTer.forEach(t => conteoMensual[t] = 0);
-
         // 1. Limpiar automáticos y contar usos manuales/fijos en el mes
         fechas.forEach(f => {
             const id = f.toISOString().split('T')[0];
@@ -704,11 +710,11 @@
                 const terManual = state.manuales[id]?.[`ter${turno}`];
                 const terAsig = (!targetId || targetId !== id || state.bloqueados[id]) ? state.asignaciones[id]?.[`ter${turno}`] : null;
                 const ter = terManual || terAsig;
-                if (ter && conteoMensual[ter] !== undefined) conteoMensual[ter]++;
+                if (ter && todosTer.includes(ter)) registrarUsoMensual(ter, id);
             });
 
             (state.filasExtras[id] || []).forEach(ex => {
-                if (ex.ter && conteoMensual[ex.ter] !== undefined) conteoMensual[ex.ter]++;
+                if (ex.ter && todosTer.includes(ex.ter)) registrarUsoMensual(ex.ter, id);
             });
         });
 
@@ -810,7 +816,7 @@
                         // Validar si el territorio está activo para el mes de la fecha actual
                         if (!cfg.mesesActivos.includes(mesActual)) return false;
 
-                        if (conteoMensual[t] >= cfg.frecuencia) return false;
+                        if (obtenerUsoMensual(t, id) >= cfg.frecuencia) return false;
 
                         return true;
                     });
@@ -840,7 +846,7 @@
                         terAct = el.ter;
                         usadosHoyLug.push(lugAct);
                         usadosHoyTer.push(terAct);
-                        conteoMensual[terAct]++;
+                        registrarUsoMensual(terAct, id);
                         registrarFechaTerritorio(terAct, id);
                     }
                 } else {
