@@ -971,6 +971,22 @@
         actualizarTodo();
     }
 
+    function vaciarTurno(fechaId, turno) {
+        if (state.bloqueados[fechaId]) return;
+
+        ['lug', 'ter', 'cond', 'gru'].forEach(campo => {
+            delete state.manuales[fechaId]?.[`${campo}${turno}`];
+            delete state.asignaciones[fechaId]?.[`${campo}${turno}`];
+        });
+        if (state.manuales[fechaId] && Object.keys(state.manuales[fechaId]).length === 0) {
+            delete state.manuales[fechaId];
+        }
+        if (state.asignaciones[fechaId] && Object.keys(state.asignaciones[fechaId]).length === 0) {
+            delete state.asignaciones[fechaId];
+        }
+        actualizarTodo();
+    }
+
     function agregarFilaExtra(dateId, turno) {
         if (state.bloqueados[dateId]) return;
         if (!state.filasExtras[dateId]) state.filasExtras[dateId] = [];
@@ -1698,7 +1714,7 @@
                 });
                 td.appendChild(cont);
             });
-            const tdA = tr.insertCell(); tdA.innerHTML = `<div class="actions-wrapper"><div class="main-actions"><button class="btn-lock">${locked ? '🔒' : '🔓'}</button><button class="btn-assign" ${locked ? 'disabled' : ''} title="Generar para este día">↻</button><button class="btn-note" title="Añadir nota">📝</button><button class="btn-time" title="Editar horario de este día">⏰</button><button class="btn-week" title="Fijar inicio de semana y título de barra">🏷️</button></div><div class="extra-actions">${showM ? '<button class="btn-add-m">+M</button>' : ''}${showT ? '<button class="btn-add-t">+T</button>' : ''}</div></div>`;
+            const tdA = tr.insertCell(); tdA.innerHTML = `<div class="actions-wrapper"><div class="main-actions"><button class="btn-lock">${locked ? '🔒' : '🔓'}</button><button class="btn-assign" ${locked ? 'disabled' : ''} title="Generar para este día">↻</button><button class="btn-note" title="Añadir nota">📝</button><button class="btn-time" title="Editar horario de este día">⏰</button><button class="btn-week" title="Fijar inicio de semana y título de barra">🏷️</button></div><div class="extra-actions">${showM ? `<button class="btn-add-m">+M</button><button class="btn-clear-m" title="Vaciar asignación de la mañana" aria-label="Vaciar asignación de la mañana" ${locked ? 'disabled' : ''}>×M</button>` : ''}${showT ? `<button class="btn-add-t">+T</button><button class="btn-clear-t" title="Vaciar asignación de la tarde" aria-label="Vaciar asignación de la tarde" ${locked ? 'disabled' : ''}>×T</button>` : ''}</div></div>`;
             tdA.querySelector('.btn-lock').onclick = () => { state.bloqueados[id] = !state.bloqueados[id]; actualizarTodo(); };
             tdA.querySelector('.btn-assign').onclick = () => { generarCronograma(id); };
             tdA.querySelector('.btn-note').onclick = () => { const n = prompt("Nota:", state.comentarios[id] || ""); if (n !== null) { if (n.trim() === "") delete state.comentarios[id]; else state.comentarios[id] = n; actualizarTodo(); } };
@@ -1734,8 +1750,14 @@
                 }
             };
 
-            if (showM) tdA.querySelector('.btn-add-m').onclick = () => agregarFilaExtra(id, 'M');
-            if (showT) tdA.querySelector('.btn-add-t').onclick = () => agregarFilaExtra(id, 'T');
+            if (showM) {
+                tdA.querySelector('.btn-add-m').onclick = () => agregarFilaExtra(id, 'M');
+                tdA.querySelector('.btn-clear-m').onclick = () => vaciarTurno(id, 'M');
+            }
+            if (showT) {
+                tdA.querySelector('.btn-add-t').onclick = () => agregarFilaExtra(id, 'T');
+                tdA.querySelector('.btn-clear-t').onclick = () => vaciarTurno(id, 'T');
+            }
             els.tablaBody.appendChild(tr);
             extras.forEach(ex => {
                 const trx = document.createElement('tr');
