@@ -222,11 +222,30 @@
         return Math.floor((fecha.getDate() - 1 + desplazamiento) / 7) + 1;
     };
 
+    const normalizarDisponibilidadCartas = (cartas) => {
+        const semanas = cartas?.semanas;
+        const dias = cartas?.dias;
+        if (!Array.isArray(semanas) || !Array.isArray(dias)) return { semanas: [1, 3], dias: [3, 5] };
+        const disponibilidad = [];
+        for (let i = 0; i < Math.min(semanas.length, dias.length); i++) {
+            if (Number.isInteger(semanas[i]) && semanas[i] >= 0 && semanas[i] <= 5 &&
+                Number.isInteger(dias[i]) && dias[i] >= 0 && dias[i] <= 6) {
+                disponibilidad.push({ semana: semanas[i], dia: dias[i] });
+            }
+        }
+        return {
+            semanas: disponibilidad.map(item => item.semana),
+            dias: disponibilidad.map(item => item.dia)
+        };
+    };
+
     const esTerritorioCartas = (territorio) => territorio.toLocaleLowerCase().includes('cartas');
     const esFechaCartas = (fecha) => {
         const semana = obtenerSemanaDelMes(fecha);
         const dia = fecha.getDay();
-        return (semana === 1 && dia === 3) || (semana === 3 && dia === 5);
+        return state.reglasGeneracion.cartas.semanas.some((semanaConfigurada, index) =>
+            (semanaConfigurada === 0 || semanaConfigurada === semana) && state.reglasGeneracion.cartas.dias[index] === dia
+        );
     };
     const VISITA_EXTRA_MARKER = 'visita-mensual';
     const esDomingoVisitaConGrupo = (fecha) => {
@@ -384,8 +403,6 @@
             state.horariosCustom = readStoredJSON(KEYS.HORARIOS_CUSTOM, {}) || {};
             const reglasGuardadas = readStoredJSON(KEYS.REGLAS_GENERACION, null);
             if (reglasGuardadas) {
-                const semanas = reglasGuardadas.cartas?.semanas;
-                const dias = reglasGuardadas.cartas?.dias;
                 state.reglasGeneracion = {
                     visita: {
                         ...state.reglasGeneracion.visita,
@@ -398,8 +415,7 @@
                     cartas: {
                         ...state.reglasGeneracion.cartas,
                         ...(reglasGuardadas.cartas || {}),
-                        semanas: Array.isArray(semanas) ? semanas : [1, 3],
-                        dias: Array.isArray(dias) ? dias : [3, 5]
+                        ...normalizarDisponibilidadCartas(reglasGuardadas.cartas)
                     },
                     fijos: {
                         activa: reglasGuardadas.fijos?.activa !== false,
@@ -1321,6 +1337,60 @@
             reglas.cartas.activa = cartasActiva.checked;
             actualizarTodo();
         };
+
+        const disponibilidadCartas = document.getElementById('cartasDisponibilidad');
+        const btnAgregarDiaCartas = document.getElementById('btnAgregarDiaCartas');
+        if (disponibilidadCartas && btnAgregarDiaCartas) {
+            const nombresDias = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+            disponibilidadCartas.innerHTML = '';
+            reglas.cartas.semanas.forEach((semana, index) => {
+                const fila = document.createElement('div');
+                fila.className = 'cartas-availability-row';
+                const semanaSelect = document.createElement('select');
+                semanaSelect.setAttribute('aria-label', `Semana para disponibilidad de Cartas ${index + 1}`);
+                semanaSelect.add(new Option('Todas las semanas', '0'));
+                for (let numero = 1; numero <= 5; numero++) {
+                    semanaSelect.add(new Option(`${numero}.ª semana`, String(numero)));
+                }
+                semanaSelect.value = String(semana);
+                semanaSelect.onchange = () => {
+                    reglas.cartas.semanas[index] = Number(semanaSelect.value);
+                    actualizarTodo();
+                };
+
+                const diaSelect = document.createElement('select');
+                diaSelect.setAttribute('aria-label', `Día para disponibilidad de Cartas ${index + 1}`);
+                nombresDias.forEach((nombre, dia) => diaSelect.add(new Option(nombre, String(dia))));
+                diaSelect.value = String(reglas.cartas.dias[index]);
+                diaSelect.onchange = () => {
+                    reglas.cartas.dias[index] = Number(diaSelect.value);
+                    actualizarTodo();
+                };
+
+                const quitarBtn = document.createElement('button');
+                quitarBtn.type = 'button';
+                quitarBtn.textContent = 'Quitar';
+                quitarBtn.setAttribute('aria-label', `Quitar disponibilidad de Cartas ${index + 1}`);
+                quitarBtn.onclick = () => {
+                    reglas.cartas.semanas.splice(index, 1);
+                    reglas.cartas.dias.splice(index, 1);
+                    actualizarTodo();
+                };
+                fila.append(semanaSelect, diaSelect, quitarBtn);
+                disponibilidadCartas.appendChild(fila);
+            });
+            if (reglas.cartas.semanas.length === 0) {
+                const mensaje = document.createElement('small');
+                mensaje.className = 'settings-help';
+                mensaje.textContent = 'No hay días disponibles configurados.';
+                disponibilidadCartas.appendChild(mensaje);
+            }
+            btnAgregarDiaCartas.onclick = () => {
+                reglas.cartas.semanas.push(1);
+                reglas.cartas.dias.push(3);
+                actualizarTodo();
+            };
+        }
 
         renderFijos();
     }

@@ -1298,6 +1298,24 @@ td {
     margin: 0;
 }
 
+.cartas-availability-list {
+    display: grid;
+    gap: 8px;
+    margin: 10px 0;
+}
+
+.cartas-availability-row {
+    display: grid;
+    grid-template-columns: minmax(130px, 1fr) minmax(130px, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+}
+
+.cartas-availability-row select,
+.cartas-availability-row button {
+    margin: 0;
+}
+
 .cartas-rule-options {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2575,6 +2593,24 @@ select:focus {
     #reglasPane .monthly-groups-grid {
         grid-template-columns: minmax(0, 1fr);
         gap: 8px;
+    }
+
+    #reglasPane .cartas-availability-row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    #reglasPane .cartas-availability-row select {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        font-size: 0.78rem;
+        padding: 6px 7px;
+    }
+
+    #reglasPane .cartas-availability-row button {
+        grid-column: 1 / -1;
+        justify-self: start;
+        width: auto;
     }
 
     #territoriosPane > .settings-help {
