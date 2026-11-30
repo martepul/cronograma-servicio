@@ -943,7 +943,10 @@
     function guardarManual(fechaId, valor, rol) {
         if (state.bloqueados[fechaId]) return;
         if (!state.manuales[fechaId]) state.manuales[fechaId] = {};
-        if (!valor && valor !== 0) delete state.manuales[fechaId][rol];
+        if (!valor && valor !== 0) {
+            delete state.manuales[fechaId][rol];
+            delete state.asignaciones[fechaId]?.[rol];
+        }
         else {
             state.manuales[fechaId][rol] = valor;
             if (rol.startsWith('lug')) {
