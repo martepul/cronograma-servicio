@@ -2068,7 +2068,8 @@ button {
 
 #btnGenerarCronograma,
 #btnExportSave,
-.btn-export {
+.btn-export,
+#btnExportXLSX {
     background: var(--primary) !important;
     border-color: var(--primary) !important;
     color: var(--bg) !important;

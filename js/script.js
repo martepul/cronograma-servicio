@@ -2044,6 +2044,114 @@
 
     function actualizarTodo() { renderListas(); renderColumnSelector(); renderSelectorDias(); renderConfigTerritorios(); renderReglasGeneracion(); renderTabla(); saveToStorage(); }
 
+    function exportarXLSX() {
+        const fechas = generarFechasDiarias();
+        if (fechas.length === 0) return alert("Sin fechas.");
+        if (!window.XLSX) return alert("No se pudo cargar la herramienta para exportar a Excel. Comprueba tu conexión e inténtalo de nuevo.");
+
+        const headers = ['Fecha', 'Día', 'Hora', ...state.colOrder.map(k => COL_DEFS[k])];
+        const incluirGrupoSeparado = state.colOrder.includes('lug') && !state.colOrder.includes('gru');
+        if (incluirGrupoSeparado) headers.push('Grupo');
+
+        const datosHoja = [[
+            `Programa de servicio - ${fechas[0].toLocaleString('es-ES', { month: 'long', year: 'numeric' })}`
+        ]];
+        const merges = [{ s: { r: 0, c: 0 }, e: { r: 0, c: headers.length - 1 } }];
+        const agregarFilaInformativa = (texto) => {
+            const fila = datosHoja.length;
+            datosHoja.push([texto]);
+            merges.push({ s: { r: fila, c: 0 }, e: { r: fila, c: headers.length - 1 } });
+        };
+        const tituloSemanaPorDefecto = (dias) =>
+            `SEMANA DEL ${dias[0].getDate()} AL ${dias[dias.length - 1].getDate()} DE ${dias[dias.length - 1].toLocaleString('es-ES', { month: 'long' }).toUpperCase()}`;
+        const semanas = [];
+        const tieneSemanasPersonalizadas = fechas.some(f => state.semanasCustom[f.toISOString().split('T')[0]]);
+
+        if (tieneSemanasPersonalizadas) {
+            let diasSemana = [];
+            let titulo = '';
+            fechas.forEach(f => {
+                const id = f.toISOString().split('T')[0];
+                if (state.semanasCustom[id] && diasSemana.length > 0) {
+                    semanas.push({ dias: diasSemana, titulo: titulo || tituloSemanaPorDefecto(diasSemana) });
+                    diasSemana = [];
+                }
+                if (state.semanasCustom[id]) titulo = state.semanasCustom[id];
+                diasSemana.push(f);
+            });
+            if (diasSemana.length > 0) semanas.push({ dias: diasSemana, titulo: titulo || tituloSemanaPorDefecto(diasSemana) });
+        } else {
+            let diasSemana = [];
+            fechas.forEach((f, i) => {
+                diasSemana.push(f);
+                const siguiente = fechas[i + 1];
+                if (!siguiente || siguiente.getDay() === state.startOfWeek) {
+                    semanas.push({ dias: diasSemana, titulo: tituloSemanaPorDefecto(diasSemana) });
+                    diasSemana = [];
+                }
+            });
+        }
+
+        const notasVisita = obtenerNotasDeVisita(fechas);
+        semanas.forEach(semana => {
+            agregarFilaInformativa(state.semanasCustom[semana.dias[0].toISOString().split('T')[0]] || semana.titulo);
+            semana.dias.forEach(f => {
+                const id = f.toISOString().split('T')[0];
+                if (notasVisita.has(id)) agregarFilaInformativa(notasVisita.get(id));
+                if (state.comentarios[id]) agregarFilaInformativa(state.comentarios[id]);
+
+                const dNum = f.getDay();
+                const esFinDeSemana = dNum === 0 || dNum === 6;
+                const customH = state.horariosCustom[id] || {};
+                const hM = customH.m !== undefined && customH.m !== ''
+                    ? customH.m
+                    : (esFinDeSemana ? (state.horario.mFin || state.horario.m) : state.horario.m);
+                const hT = customH.t !== undefined && customH.t !== ''
+                    ? customH.t
+                    : (esFinDeSemana ? (state.horario.tFin || state.horario.t) : state.horario.t);
+                const datos = obtenerDatosDia(id);
+                const extras = state.filasExtras[id] || [];
+                const mostrarManana = state.configDias[dNum].m;
+                const mostrarTarde = state.configDias[dNum].t && hT !== '';
+
+                const agregarAsignacion = (hora, origen, turno) => {
+                    const fila = [
+                        id,
+                        DIAS_SEMANA[dNum],
+                        hora || '--:--',
+                        ...state.colOrder.map(columna => origen[`${columna}${turno}`] || '')
+                    ];
+                    if (incluirGrupoSeparado) fila.push(origen[`gru${turno}`] || '');
+                    datosHoja.push(fila);
+                };
+
+                if (mostrarManana) agregarAsignacion(hM, datos, 'M');
+                extras.filter(extra => extra.turno === 'M').forEach(extra => agregarAsignacion(hM, extra, ''));
+                if (mostrarTarde) agregarAsignacion(hT, datos, 'T');
+                extras.filter(extra => extra.turno === 'T').forEach(extra => agregarAsignacion(hT, extra, ''));
+            });
+        });
+
+        const indiceEncabezados = datosHoja.length;
+        datosHoja.push(headers);
+        datosHoja.splice(1, 0, datosHoja.splice(indiceEncabezados, 1)[0]);
+        merges.forEach(merge => {
+            if (merge.s.r >= 1) {
+                merge.s.r += 1;
+                merge.e.r += 1;
+            }
+        });
+
+        const hoja = window.XLSX.utils.aoa_to_sheet(datosHoja);
+        hoja['!merges'] = merges;
+        hoja['!cols'] = headers.map((header, index) => ({
+            wch: index === 0 ? 14 : index === 1 ? 14 : index === 2 ? 10 : Math.max(16, header.length + 2)
+        }));
+        const libro = window.XLSX.utils.book_new();
+        window.XLSX.utils.book_append_sheet(libro, hoja, 'Cronograma');
+        window.XLSX.writeFile(libro, `Programa_Servicio_${els.fInicio.value}_${els.fFinal.value}.xlsx`);
+    }
+
     function exportarPDF() {
         const formatTime = (t) => { if (!t || !t.includes(':')) return '--:--'; let [h, m] = t.split(':').map(Number); const ampm = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return `${h}:${m < 10 ? '0' + m : m} ${ampm}`; };
         const { jsPDF } = window.jspdf; const doc = new jsPDF('p', 'mm', 'a4'); const fechas = generarFechasDiarias(); if (fechas.length === 0) return alert("Sin fechas.");
@@ -2153,7 +2261,8 @@
         document.getElementById('btnAgregarLugar').onclick = () => modificarLista('lugar', 'agregar');
         document.getElementById('btnAgregarGrupo').onclick = () => modificarLista('grupo', 'agregar');
         document.getElementById('btnLimpiarGrupos').onclick = () => modificarLista('grupo', 'borrarTodo');
-        document.querySelectorAll('.btn-export').forEach(btn => btn.onclick = exportarPDF);
+        document.querySelectorAll('.btn-export:not(#btnExportXLSX)').forEach(btn => btn.onclick = exportarPDF);
+        document.getElementById('btnExportXLSX').onclick = exportarXLSX;
         const inC = document.getElementById('fileConductores'); if (inC) inC.addEventListener('change', (e) => importarDesdeArchivo(e, 'conductor'));
         const inL = document.getElementById('fileLugares'); if (inL) inL.addEventListener('change', (e) => importarDesdeArchivo(e, 'lugar'));
 

@@ -1,7 +1,7 @@
 // Service worker: la app siempre intenta cargar la versión más reciente de tu
 // página (red primero) y, si no hay internet, usa la copia guardada.
 // Para forzar una limpieza de caché, cambia el número de VERSION.
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CACHE = `cronograma-${VERSION}`;
 
 const ARCHIVOS = [
@@ -15,7 +15,8 @@ const ARCHIVOS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js'
+  'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'
 ];
 
 self.addEventListener('install', (e) => {
