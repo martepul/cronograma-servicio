@@ -46,6 +46,11 @@
         gru: "Grupo"
     };
     const MIN_TERRITORY_GAP_DAYS = 5;
+    const MIN_TERRITORY_PART_GAP_DAYS = 2;
+    const getParteTerritorio = (territorio) => {
+        const match = territorio.trim().match(/^(.*?)[\s-]+([AB])$/i);
+        return match ? { base: match[1].trim().toLocaleLowerCase(), parte: match[2].toLocaleUpperCase() } : null;
+    };
 
     const INITIAL_LUGARES = [];
     const INITIAL_MAPA = {};
@@ -779,6 +784,23 @@
                 return Math.abs(fechaOrdinal - ordinalExistente) >= MIN_TERRITORY_GAP_DAYS;
             });
         };
+        const tieneDistanciaPartesMinima = (territorio, fecha) => {
+            const parte = getParteTerritorio(territorio);
+            if (!parte) return true;
+            const territoriosComplementarios = todosTer.filter(nombre => {
+                const otraParte = getParteTerritorio(nombre);
+                return otraParte?.base === parte.base && otraParte.parte !== parte.parte;
+            });
+            const [year, month, day] = fecha.split('-').map(Number);
+            const fechaOrdinal = Date.UTC(year, month - 1, day) / 86400000;
+            return territoriosComplementarios.every(nombre =>
+                [...(fechasPorTerritorio.get(nombre) || [])].every(fechaExistente => {
+                    const [yearExistente, monthExistente, dayExistente] = fechaExistente.split('-').map(Number);
+                    const ordinalExistente = Date.UTC(yearExistente, monthExistente - 1, dayExistente) / 86400000;
+                    return Math.abs(fechaOrdinal - ordinalExistente) >= MIN_TERRITORY_PART_GAP_DAYS;
+                })
+            );
+        };
 
         // 2. Asignar dinámicamente según configuración
         fechas.forEach(f => {
@@ -817,9 +839,11 @@
                 if (!lugAct || !terAct) {
                     const terDisponibles = todosTer.filter(t => {
                         if (usadosHoyTer.includes(t)) return false;
-                        if (!tieneDistanciaMinima(t, id)) return false;
+                        if (!tieneDistanciaPartesMinima(t, id)) return false;
                         const esCartas = esTerritorioCartas(t);
                         if (esCitaCartas !== esCartas) return false;
+                        if (esCitaCartas) return true;
+                        if (!tieneDistanciaMinima(t, id)) return false;
 
                         const cfg = state.configTerritorios[t] || { frecuencia: 4, disponibilidad: createDefaultTerDisp(), mesesActivos: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] };
                         if (!cfg.mesesActivos) cfg.mesesActivos = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
@@ -827,7 +851,6 @@
                         const dispDia = cfg.disponibilidad[diaNum];
                         if (turno === 'M' && !dispDia.m) return false;
                         if (turno === 'T' && !dispDia.t) return false;
-                        if (esCitaCartas) return true;
 
                         // Validar si el territorio está activo para el mes de la fecha actual
                         if (!cfg.mesesActivos.includes(mesActual)) return false;
