@@ -2049,18 +2049,20 @@
         if (fechas.length === 0) return alert("Sin fechas.");
         if (!window.XLSX) return alert("No se pudo cargar la herramienta para exportar a Excel. Comprueba tu conexión e inténtalo de nuevo.");
 
-        const headers = ['Fecha', 'Día', 'Hora', ...state.colOrder.map(k => COL_DEFS[k])];
-        const incluirGrupoSeparado = state.colOrder.includes('lug') && !state.colOrder.includes('gru');
-        if (incluirGrupoSeparado) headers.push('Grupo');
-
-        const datosHoja = [[
-            `Programa de servicio - ${fechas[0].toLocaleString('es-ES', { month: 'long', year: 'numeric' })}`
-        ]];
+        const headers = ['DÍA', 'HORA', ...state.colOrder.map(k => COL_DEFS[k].toUpperCase())];
+        const titulo = `PROGRAMA DE SERVICIO - ${fechas[0].toLocaleString('es-ES', { month: 'long' }).toUpperCase()} ${fechas[0].getFullYear()}`;
+        const filas = [[titulo], headers];
         const merges = [{ s: { r: 0, c: 0 }, e: { r: 0, c: headers.length - 1 } }];
-        const agregarFilaInformativa = (texto) => {
-            const fila = datosHoja.length;
-            datosHoja.push([texto]);
-            merges.push({ s: { r: fila, c: 0 }, e: { r: fila, c: headers.length - 1 } });
+        const estilosFila = [];
+        const indicesFilasConEstilo = new Set([0, 1]);
+        const agregarFilaCombinada = (texto, estilo) => {
+            const indice = filas.length;
+            const fila = Array(headers.length).fill('');
+            fila[0] = texto;
+            filas.push(fila);
+            merges.push({ s: { r: indice, c: 0 }, e: { r: indice, c: headers.length - 1 } });
+            estilosFila.push({ indice, estilo });
+            indicesFilasConEstilo.add(indice);
         };
         const tituloSemanaPorDefecto = (dias) =>
             `SEMANA DEL ${dias[0].getDate()} AL ${dias[dias.length - 1].getDate()} DE ${dias[dias.length - 1].toLocaleString('es-ES', { month: 'long' }).toUpperCase()}`;
@@ -2094,11 +2096,14 @@
 
         const notasVisita = obtenerNotasDeVisita(fechas);
         semanas.forEach(semana => {
-            agregarFilaInformativa(state.semanasCustom[semana.dias[0].toISOString().split('T')[0]] || semana.titulo);
+            agregarFilaCombinada(
+                state.semanasCustom[semana.dias[0].toISOString().split('T')[0]] || semana.titulo,
+                'semana'
+            );
             semana.dias.forEach(f => {
                 const id = f.toISOString().split('T')[0];
-                if (notasVisita.has(id)) agregarFilaInformativa(notasVisita.get(id));
-                if (state.comentarios[id]) agregarFilaInformativa(state.comentarios[id]);
+                if (notasVisita.has(id)) agregarFilaCombinada(notasVisita.get(id).toUpperCase(), 'nota');
+                if (state.comentarios[id]) agregarFilaCombinada(state.comentarios[id].toUpperCase(), 'nota');
 
                 const dNum = f.getDay();
                 const esFinDeSemana = dNum === 0 || dNum === 6;
@@ -2113,40 +2118,98 @@
                 const extras = state.filasExtras[id] || [];
                 const mostrarManana = state.configDias[dNum].m;
                 const mostrarTarde = state.configDias[dNum].t && hT !== '';
+                const totalFilasDia = (mostrarManana ? 1 : 0) + (mostrarTarde ? 1 : 0) + extras.length;
+                let primeraFilaDia = true;
+                const primeraFila = filas.length;
+                const formatearHora = (hora) => {
+                    if (!hora || !hora.includes(':')) return '--:--';
+                    let [horas, minutos] = hora.split(':').map(Number);
+                    const ampm = horas >= 12 ? 'pm' : 'am';
+                    horas = horas % 12 || 12;
+                    return `${horas}:${minutos < 10 ? `0${minutos}` : minutos} ${ampm}`;
+                };
 
                 const agregarAsignacion = (hora, origen, turno) => {
-                    const fila = [
-                        id,
-                        DIAS_SEMANA[dNum],
-                        hora || '--:--',
-                        ...state.colOrder.map(columna => origen[`${columna}${turno}`] || '')
-                    ];
-                    if (incluirGrupoSeparado) fila.push(origen[`gru${turno}`] || '');
-                    datosHoja.push(fila);
+                    const fila = [];
+                    fila.push(primeraFilaDia ? `${DIAS_SEMANA[dNum].slice(0, 3).toUpperCase()} ${f.getDate()}` : '');
+                    primeraFilaDia = false;
+                    fila.push(formatearHora(hora));
+                    state.colOrder.forEach(columna => {
+                        let valor = turno ? origen[`${columna}${turno}`] : origen[columna];
+                        if (columna === 'lug') {
+                            const grupo = formatearGruposParaPDF(turno ? origen[`gru${turno}`] : origen.gru);
+                            valor = grupo ? `${grupo} | ${valor || '-'}` : (valor || '-');
+                        } else if (columna === 'gru') {
+                            valor = formatearGruposParaPDF(valor) || '-';
+                        } else {
+                            valor = valor || '-';
+                        }
+                        fila.push(valor);
+                    });
+                    filas.push(fila);
                 };
 
                 if (mostrarManana) agregarAsignacion(hM, datos, 'M');
                 extras.filter(extra => extra.turno === 'M').forEach(extra => agregarAsignacion(hM, extra, ''));
                 if (mostrarTarde) agregarAsignacion(hT, datos, 'T');
                 extras.filter(extra => extra.turno === 'T').forEach(extra => agregarAsignacion(hT, extra, ''));
+                if (totalFilasDia > 1) {
+                    merges.push({
+                        s: { r: primeraFila, c: 0 },
+                        e: { r: primeraFila + totalFilasDia - 1, c: 0 }
+                    });
+                }
             });
         });
 
-        const indiceEncabezados = datosHoja.length;
-        datosHoja.push(headers);
-        datosHoja.splice(1, 0, datosHoja.splice(indiceEncabezados, 1)[0]);
-        merges.forEach(merge => {
-            if (merge.s.r >= 1) {
-                merge.s.r += 1;
-                merge.e.r += 1;
-            }
-        });
-
-        const hoja = window.XLSX.utils.aoa_to_sheet(datosHoja);
+        const hoja = window.XLSX.utils.aoa_to_sheet(filas);
         hoja['!merges'] = merges;
-        hoja['!cols'] = headers.map((header, index) => ({
-            wch: index === 0 ? 14 : index === 1 ? 14 : index === 2 ? 10 : Math.max(16, header.length + 2)
+        const colorBorde = { rgb: 'FFE4DED3' };
+        const bordeCelda = {
+            top: { style: 'thin', color: colorBorde },
+            bottom: { style: 'thin', color: colorBorde },
+            left: { style: 'thin', color: colorBorde },
+            right: { style: 'thin', color: colorBorde }
+        };
+        const estiloCuerpo = {
+            font: { name: 'Arial', sz: 9, bold: true, color: { rgb: 'FF28374A' } },
+            alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+            border: bordeCelda
+        };
+        const aplicarEstiloFila = (fila, estilo) => {
+            for (let columna = 0; columna < headers.length; columna++) {
+                const direccion = window.XLSX.utils.encode_cell({ r: fila, c: columna });
+                if (!hoja[direccion]) hoja[direccion] = { t: 's', v: '' };
+                hoja[direccion].s = estilo;
+            }
+        };
+        aplicarEstiloFila(0, {
+            font: { name: 'Arial', sz: 11, bold: true, color: { rgb: 'FF28374A' } },
+            alignment: { horizontal: 'center', vertical: 'center' }
+        });
+        aplicarEstiloFila(1, {
+            font: { name: 'Arial', sz: 9, bold: true, color: { rgb: 'FFFFFDF9' } },
+            fill: { patternType: 'solid', fgColor: { rgb: 'FF28374A' } },
+            alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+            border: bordeCelda
+        });
+        estilosFila.forEach(({ indice, estilo }) => aplicarEstiloFila(indice, estilo === 'semana' ? {
+            ...estiloCuerpo,
+            font: { ...estiloCuerpo.font, sz: 9 },
+            fill: { patternType: 'solid', fgColor: { rgb: 'FFF1EDE4' } }
+        } : {
+            ...estiloCuerpo,
+            fill: { patternType: 'solid', fgColor: { rgb: 'FFF3EEE1' } },
+            font: { ...estiloCuerpo.font, italic: true, color: { rgb: 'FF754436' } }
         }));
+        for (let fila = 2; fila < filas.length; fila++) {
+            if (!indicesFilasConEstilo.has(fila)) aplicarEstiloFila(fila, estiloCuerpo);
+        }
+        hoja['!cols'] = headers.map((header, index) => ({
+            wch: index === 0 ? 12 : index === 1 ? 12 : Math.max(16, header.length + 2)
+        }));
+        hoja['!rows'] = filas.map((_, index) => ({ hpt: index === 0 ? 22 : index === 1 ? 20 : 18 }));
+        hoja['!pageSetup'] = { paperSize: 9, orientation: 'portrait' };
         const libro = window.XLSX.utils.book_new();
         window.XLSX.utils.book_append_sheet(libro, hoja, 'Cronograma');
         window.XLSX.writeFile(libro, `Programa_Servicio_${els.fInicio.value}_${els.fFinal.value}.xlsx`);
