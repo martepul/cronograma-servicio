@@ -2261,8 +2261,9 @@
         document.getElementById('btnAgregarLugar').onclick = () => modificarLista('lugar', 'agregar');
         document.getElementById('btnAgregarGrupo').onclick = () => modificarLista('grupo', 'agregar');
         document.getElementById('btnLimpiarGrupos').onclick = () => modificarLista('grupo', 'borrarTodo');
-        document.querySelectorAll('.btn-export:not(#btnExportXLSX)').forEach(btn => btn.onclick = exportarPDF);
-        document.getElementById('btnExportXLSX').onclick = exportarXLSX;
+        document.querySelectorAll('#btnExportPDFHeader, #btnExportPDF, .sidebar .btn-export')
+            .forEach(btn => btn.addEventListener('click', exportarPDF));
+        document.getElementById('btnExportXLSX').addEventListener('click', exportarXLSX);
         const inC = document.getElementById('fileConductores'); if (inC) inC.addEventListener('change', (e) => importarDesdeArchivo(e, 'conductor'));
         const inL = document.getElementById('fileLugares'); if (inL) inL.addEventListener('change', (e) => importarDesdeArchivo(e, 'lugar'));
 
