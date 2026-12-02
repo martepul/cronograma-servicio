@@ -211,7 +211,7 @@
 
                     <div id="territoriosPane" class="tab-pane">
                         <h3>Disponibilidad y frecuencia por territorio</h3>
-                        <small class="settings-help">Los territorios se crean y editan en la pestaña “Lugares y territorios”. Al elegir uno en la tabla, debajo verás cuántas colocaciones quedan este mes y cuándo fue la última. La generación automática deja al menos 5 días entre asignaciones del mismo territorio y 2 días entre sus partes A y B.</small>
+                        <small class="settings-help">Los territorios se crean y editan en la pestaña “Lugares y territorios”. Al elegir uno en la tabla, debajo verás cuántas colocaciones quedan este mes y cuándo fue la última. Para los territorios ordinarios, la generación automática deja al menos 5 días entre asignaciones del mismo territorio; Cartas sigue su programación configurada. También deja 2 días entre partes A y B y evita usar en el fin de semana una familia de territorio asignada entre semana en esa misma semana.</small>
                         <div class="ter-config-header">
                             <span>Territorio</span>
                             <span>Frecuencia mensual</span>
@@ -249,6 +249,14 @@
                         <p class="settings-help">Si esta opción está activa, el territorio Cartas se asigna automáticamente por la tarde en los días y semanas que configures. Las semanas se cuentan según el inicio de semana configurado.</p>
                         <div id="cartasDisponibilidad" class="cartas-availability-list"></div>
                         <button type="button" id="btnAgregarDiaCartas">+ Añadir día disponible</button>
+
+                        <h3>Rotación mensual de territorios para fin de semana</h3>
+                        <label class="rule-toggle">
+                            <input type="checkbox" id="reglaRotacionFinDeSemanaActiva">
+                            Asignar un territorio seleccionado por mes, solo en fin de semana
+                        </label>
+                        <p class="settings-help">Los territorios seleccionados se rotan en orden numérico, uno por mes. Se excluyen de las asignaciones automáticas entre semana; esta regla prevalece sobre su frecuencia y disponibilidad individual. Puedes cambiar los territorios incluidos o desactivar la rotación.</p>
+                        <div id="territoriosRotacionFinDeSemana" class="cartas-availability-list"></div>
                     </div>
                 </div>
             </div>

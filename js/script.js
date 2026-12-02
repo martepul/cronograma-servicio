@@ -51,6 +51,10 @@
         const match = territorio.trim().match(/^(.*?)[\s-]+([AB])$/i);
         return match ? { base: match[1].trim().toLocaleLowerCase(), parte: match[2].toLocaleUpperCase() } : null;
     };
+    const getFamiliaTerritorio = (territorio) =>
+        getParteTerritorio(territorio)?.base || territorio.trim().toLocaleLowerCase();
+    const esTerritorioRotacionFinDeSemana = (territorio) =>
+        !getParteTerritorio(territorio) && /^(?:territorio\s*)?(10|11|12|13)$/i.test(territorio.trim());
 
     const INITIAL_LUGARES = [];
     const INITIAL_MAPA = {};
@@ -140,6 +144,7 @@
         reglasGeneracion: {
             visita: { activa: true, plantilla: 'Visita del superintendente de servicio al {grupo}', gruposPorMes: {} },
             cartas: { activa: true, semanas: [1, 3], dias: [3, 5] },
+            finDeSemana: { activa: true, territorios: [] },
             fijos: { activa: true, items: FIJOS_POR_DEFECTO() }
         },
         uiState: { openGroups: {} }
@@ -406,6 +411,7 @@
             state.configTerritorios = readStoredJSON(KEYS.CONFIG_TERRITORIOS, {}) || {};
             state.semanasCustom = readStoredJSON(KEYS.SEMANAS_CUSTOM, {}) || {};
             state.horariosCustom = readStoredJSON(KEYS.HORARIOS_CUSTOM, {}) || {};
+            state.reglasGeneracion.finDeSemana.territorios = getRangoTerritorios().filter(esTerritorioRotacionFinDeSemana);
             const reglasGuardadas = readStoredJSON(KEYS.REGLAS_GENERACION, null);
             if (reglasGuardadas) {
                 state.reglasGeneracion = {
@@ -421,6 +427,13 @@
                         ...state.reglasGeneracion.cartas,
                         ...(reglasGuardadas.cartas || {}),
                         ...normalizarDisponibilidadCartas(reglasGuardadas.cartas)
+                    },
+                    finDeSemana: {
+                        ...state.reglasGeneracion.finDeSemana,
+                        ...(reglasGuardadas.finDeSemana || {}),
+                        territorios: Array.isArray(reglasGuardadas.finDeSemana?.territorios)
+                            ? getRangoTerritorios().filter(territorio => reglasGuardadas.finDeSemana.territorios.includes(territorio))
+                            : state.reglasGeneracion.finDeSemana.territorios
                     },
                     fijos: {
                         activa: reglasGuardadas.fijos?.activa !== false,
@@ -694,6 +707,10 @@
             conteoMensual.get(fecha.slice(0, 7))?.get(territorio) || 0;
         const todosTer = getRangoTerritorios();
         const reglaCartasActiva = state.reglasGeneracion.cartas.activa;
+        const reglaFinDeSemana = state.reglasGeneracion.finDeSemana;
+        const territoriosRotativos = reglaFinDeSemana.activa
+            ? reglaFinDeSemana.territorios.filter(territorio => todosTer.includes(territorio))
+            : [];
         const fechasCartas = fechas.filter(esFechaCartas);
         const fechaCartasSinTarde = reglaCartasActiva && fechasCartas.some(fecha => {
             const customH = state.horariosCustom[fecha.toISOString().split('T')[0]] || {};
@@ -801,9 +818,45 @@
                 })
             );
         };
+        const obtenerSemanaFecha = (fecha) => {
+            const [year, month, day] = fecha.split('-').map(Number);
+            const ordinal = Date.UTC(year, month - 1, day) / 86400000;
+            const diaSemana = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+            return ordinal - ((diaSemana - state.startOfWeek + 7) % 7);
+        };
+        const esFinDeSemanaFecha = fecha => [0, 6].includes(stringToDate(fecha).getDay());
+        const tieneTerritorioContrarioEnSemana = (territorio, fecha) => {
+            const familia = getFamiliaTerritorio(territorio);
+            const semana = obtenerSemanaFecha(fecha);
+            const esFinDeSemana = esFinDeSemanaFecha(fecha);
+            return [...fechasPorTerritorio.entries()].some(([territorioExistente, fechasExistentes]) =>
+                getFamiliaTerritorio(territorioExistente) === familia &&
+                [...fechasExistentes].some(fechaExistente =>
+                    obtenerSemanaFecha(fechaExistente) === semana &&
+                    esFinDeSemanaFecha(fechaExistente) !== esFinDeSemana
+                )
+            );
+        };
+        const obtenerTerritorioRotativoDelMes = (fecha) => {
+            if (territoriosRotativos.length === 0) return '';
+            const [year, month] = fecha.split('-').map(Number);
+            const mesOrdinal = year * 12 + month - 1;
+            return territoriosRotativos[mesOrdinal % territoriosRotativos.length];
+        };
+        const tieneUsoRotativoEnMes = (fecha) => {
+            const mes = fecha.slice(0, 7);
+            return territoriosRotativos.some(territorio =>
+                [...(fechasPorTerritorio.get(territorio) || [])].some(fechaExistente => fechaExistente.startsWith(mes))
+            );
+        };
 
         // 2. Asignar dinámicamente según configuración
-        fechas.forEach(f => {
+        const fechasOrdenadas = [...fechas].sort((a, b) => {
+            const aFinDeSemana = a.getDay() === 0 || a.getDay() === 6;
+            const bFinDeSemana = b.getDay() === 0 || b.getDay() === 6;
+            return Number(aFinDeSemana) - Number(bFinDeSemana) || a - b;
+        });
+        fechasOrdenadas.forEach(f => {
             const id = f.toISOString().split('T')[0];
             if ((targetId && id !== targetId) || state.bloqueados[id]) return;
 
@@ -840,9 +893,14 @@
                     const terDisponibles = todosTer.filter(t => {
                         if (usadosHoyTer.includes(t)) return false;
                         if (!tieneDistanciaPartesMinima(t, id)) return false;
+                        if (tieneTerritorioContrarioEnSemana(t, id)) return false;
                         const esCartas = esTerritorioCartas(t);
                         if (esCitaCartas !== esCartas) return false;
                         if (esCitaCartas) return true;
+                        if (territoriosRotativos.includes(t)) {
+                            if (!esFinde || t !== obtenerTerritorioRotativoDelMes(id) || tieneUsoRotativoEnMes(id)) return false;
+                            return tieneDistanciaMinima(t, id);
+                        }
                         if (!tieneDistanciaMinima(t, id)) return false;
 
                         const cfg = state.configTerritorios[t] || { frecuencia: 4, disponibilidad: createDefaultTerDisp(), mesesActivos: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] };
@@ -878,7 +936,8 @@
                     });
 
                     if (combinaciones.length > 0) {
-                        const el = combinaciones[Math.floor(Math.random() * combinaciones.length)];
+                        const el = combinaciones.find(combinacion => territoriosRotativos.includes(combinacion.ter)) ||
+                            combinaciones[Math.floor(Math.random() * combinaciones.length)];
                         asig[`lug${turno}`] = el.lug;
                         asig[`ter${turno}`] = el.ter;
                         lugAct = el.lug;
@@ -933,7 +992,19 @@
             });
         });
 
+        const mesesSinRotacion = [];
+        if (!targetId && territoriosRotativos.length > 0) {
+            const mesesEnRango = [...new Set(fechas.map(fecha => fecha.toISOString().slice(0, 7)))];
+            mesesEnRango.forEach(mes => {
+                if (!tieneUsoRotativoEnMes(`${mes}-01`)) {
+                    mesesSinRotacion.push(`${obtenerTerritorioRotativoDelMes(`${mes}-01`)} (${mes})`);
+                }
+            });
+        }
         actualizarTodo();
+        if (mesesSinRotacion.length > 0) {
+            alert(`No se pudo asignar la rotación mensual de fin de semana para: ${mesesSinRotacion.join(', ')}. Revisa que haya un turno de fin de semana activo y un lugar vinculado disponible.`);
+        }
     }
 
     function ajustarFechas(modo) {
@@ -1413,6 +1484,42 @@
                 reglas.cartas.dias.push(3);
                 actualizarTodo();
             };
+        }
+
+        const rotacionFinDeSemanaActiva = document.getElementById('reglaRotacionFinDeSemanaActiva');
+        const listaRotacionFinDeSemana = document.getElementById('territoriosRotacionFinDeSemana');
+        if (rotacionFinDeSemanaActiva && listaRotacionFinDeSemana) {
+            rotacionFinDeSemanaActiva.checked = reglas.finDeSemana.activa;
+            rotacionFinDeSemanaActiva.onchange = () => {
+                reglas.finDeSemana.activa = rotacionFinDeSemanaActiva.checked;
+                actualizarTodo();
+            };
+
+            listaRotacionFinDeSemana.innerHTML = '';
+            const opcionesRotacion = getRangoTerritorios().filter(esTerritorioRotacionFinDeSemana);
+            if (opcionesRotacion.length === 0) {
+                const mensaje = document.createElement('small');
+                mensaje.className = 'settings-help';
+                mensaje.textContent = 'Añade los territorios completos 10, 11, 12 o 13 para configurar la rotación.';
+                listaRotacionFinDeSemana.appendChild(mensaje);
+            } else {
+                opcionesRotacion.forEach(territorio => {
+                    const etiqueta = document.createElement('label');
+                    etiqueta.className = 'rule-toggle';
+                    const casilla = document.createElement('input');
+                    casilla.type = 'checkbox';
+                    casilla.checked = reglas.finDeSemana.territorios.includes(territorio);
+                    casilla.onchange = () => {
+                        const seleccionados = new Set(reglas.finDeSemana.territorios);
+                        if (casilla.checked) seleccionados.add(territorio);
+                        else seleccionados.delete(territorio);
+                        reglas.finDeSemana.territorios = opcionesRotacion.filter(nombre => seleccionados.has(nombre));
+                        actualizarTodo();
+                    };
+                    etiqueta.append(casilla, ` ${territorio}`);
+                    listaRotacionFinDeSemana.appendChild(etiqueta);
+                });
+            }
         }
 
         renderFijos();
