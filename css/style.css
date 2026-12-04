@@ -580,6 +580,7 @@ button:hover {
 }
 
 input[type="checkbox"] {
+    position: relative;
     width: 16px;
     height: 16px;
     appearance: none;

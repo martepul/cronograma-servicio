@@ -223,42 +223,111 @@
                     </div>
 
                     <div id="reglasPane" class="tab-pane">
-                        <h3>Conductores fijos</h3>
-                        <label class="rule-toggle">
-                            <input type="checkbox" id="reglaFijosActiva">
-                            Aplicar asignaciones fijas al generar
-                        </label>
-                        <p class="settings-help">Al pulsar Generar, estos conductores se colocan siempre en el día y turno indicados (si ese turno está activo y no lo has editado a mano). Puedes cambiar la persona, el día, el turno o la frecuencia cuando quieras. Un conductor fijo no se asigna además en el otro turno del mismo día.</p>
-                        <ul id="listaFijos" class="fijos-list"></ul>
-                        <button type="button" id="btnAgregarFijo">+ Añadir asignación fija</button>
+                        <div class="rules-intro">
+                            <span class="rules-kicker">PERSONALIZA LA GENERACIÓN</span>
+                            <p class="settings-help">Activa solo las reglas que necesites. Abre una sección para revisar o cambiar sus opciones.</p>
+                        </div>
 
-                        <h3>Visita del superintendente de servicio</h3>
-                        <label class="rule-toggle">
-                            <input type="checkbox" id="reglaVisitaActiva">
-                            Activar asignación de visita en la primera semana de cada mes
-                        </label>
-                        <p class="settings-help">Al generar el cronograma se agrega una fila extra el primer domingo del mes por la mañana, con el grupo asignado al mes, el territorio 2-A y el conductor Argenis Fermín. Se utiliza el horario de mañana configurado para domingo.</p>
-                        <label class="rule-field-label" for="plantillaNotaVisita">Texto de la nota ({grupo} se reemplaza por el grupo asignado):</label>
-                        <input type="text" id="plantillaNotaVisita">
-                        <h4>Grupo asignado por mes</h4>
-                        <div id="gruposVisitaPorMes" class="monthly-groups-grid"></div>
+                        <details class="rule-card" open>
+                            <summary>
+                                <span class="rule-card-main">
+                                    <span class="rule-number">01</span>
+                                    <span class="rule-card-copy">
+                                        <span class="rule-card-title">Conductores fijos</span>
+                                        <span class="rule-card-subtitle">Define quién conduce, cuándo y con qué frecuencia.</span>
+                                    </span>
+                                </span>
+                                <span class="rule-card-status" id="estadoReglaFijos"></span>
+                            </summary>
+                            <div class="rule-card-content">
+                                <label class="rule-toggle">
+                                    <input type="checkbox" id="reglaFijosActiva">
+                                    Aplicar asignaciones fijas al generar
+                                </label>
+                                <p class="settings-help">Se respetan si el turno está activo y no lo editaste a mano. Una persona fija no se asigna también en el otro turno de ese día.</p>
+                                <div class="fijos-column-heads" aria-hidden="true">
+                                    <span>Conductor</span>
+                                    <span>Día</span>
+                                    <span>Turno</span>
+                                    <span>Frecuencia</span>
+                                    <span></span>
+                                </div>
+                                <ul id="listaFijos" class="fijos-list"></ul>
+                                <button type="button" id="btnAgregarFijo">+ Añadir conductor fijo</button>
+                            </div>
+                        </details>
 
-                        <h3>Territorio Cartas</h3>
-                        <label class="rule-toggle">
-                            <input type="checkbox" id="reglaCartasActiva">
-                            Activar asignación automática de Cartas
-                        </label>
-                        <p class="settings-help">Si esta opción está activa, el territorio Cartas se asigna automáticamente por la tarde en los días y semanas que configures. Las semanas se cuentan según el inicio de semana configurado.</p>
-                        <div id="cartasDisponibilidad" class="cartas-availability-list"></div>
-                        <button type="button" id="btnAgregarDiaCartas">+ Añadir día disponible</button>
+                        <details class="rule-card">
+                            <summary>
+                                <span class="rule-card-main">
+                                    <span class="rule-number">02</span>
+                                    <span class="rule-card-copy">
+                                        <span class="rule-card-title">Visita del superintendente</span>
+                                        <span class="rule-card-subtitle">Configura la nota y el grupo de cada mes.</span>
+                                    </span>
+                                </span>
+                                <span class="rule-card-status" id="estadoReglaVisita"></span>
+                            </summary>
+                            <div class="rule-card-content">
+                                <label class="rule-toggle">
+                                    <input type="checkbox" id="reglaVisitaActiva">
+                                    Asignar la visita el primer domingo de cada mes
+                                </label>
+                                <p class="settings-help">Añade una fila por la mañana con el grupo del mes, el territorio 2-A y el conductor Argenis Fermín. Se usa el horario de mañana del domingo.</p>
+                                <label class="rule-field-label" for="plantillaNotaVisita">Texto de la nota <span>(usa {grupo} para insertar el grupo)</span></label>
+                                <input type="text" id="plantillaNotaVisita">
+                                <h4>Grupo para cada mes</h4>
+                                <div id="gruposVisitaPorMes" class="monthly-groups-grid"></div>
+                            </div>
+                        </details>
 
-                        <h3>Rotación mensual de territorios para fin de semana</h3>
-                        <label class="rule-toggle">
-                            <input type="checkbox" id="reglaRotacionFinDeSemanaActiva">
-                            Asignar un territorio seleccionado por mes, solo en fin de semana
-                        </label>
-                        <p class="settings-help">Los territorios seleccionados se rotan en orden numérico, uno por mes. Se excluyen de las asignaciones automáticas entre semana; esta regla prevalece sobre su frecuencia y disponibilidad individual. Puedes cambiar los territorios incluidos o desactivar la rotación.</p>
-                        <div id="territoriosRotacionFinDeSemana" class="cartas-availability-list"></div>
+                        <details class="rule-card">
+                            <summary>
+                                <span class="rule-card-main">
+                                    <span class="rule-number">03</span>
+                                    <span class="rule-card-copy">
+                                        <span class="rule-card-title">Territorio Cartas</span>
+                                        <span class="rule-card-subtitle">Elige las semanas y los días para la asignación automática.</span>
+                                    </span>
+                                </span>
+                                <span class="rule-card-status" id="estadoReglaCartas"></span>
+                            </summary>
+                            <div class="rule-card-content">
+                                <label class="rule-toggle">
+                                    <input type="checkbox" id="reglaCartasActiva">
+                                    Asignar Cartas automáticamente
+                                </label>
+                                <p class="settings-help">Cartas se asigna por la tarde en los días configurados. La semana se cuenta según el inicio de semana elegido en el rango de fechas.</p>
+                                <div class="cartas-availability-heads" aria-hidden="true">
+                                    <span>Semana</span>
+                                    <span>Día</span>
+                                    <span></span>
+                                </div>
+                                <div id="cartasDisponibilidad" class="cartas-availability-list"></div>
+                                <button type="button" id="btnAgregarDiaCartas">+ Añadir día</button>
+                            </div>
+                        </details>
+
+                        <details class="rule-card">
+                            <summary>
+                                <span class="rule-card-main">
+                                    <span class="rule-number">04</span>
+                                    <span class="rule-card-copy">
+                                        <span class="rule-card-title">Rotación de fin de semana</span>
+                                        <span class="rule-card-subtitle">Rota un territorio seleccionado cada mes.</span>
+                                    </span>
+                                </span>
+                                <span class="rule-card-status" id="estadoReglaRotacion"></span>
+                            </summary>
+                            <div class="rule-card-content">
+                                <label class="rule-toggle">
+                                    <input type="checkbox" id="reglaRotacionFinDeSemanaActiva">
+                                    Activar la rotación mensual
+                                </label>
+                                <p class="settings-help">Los territorios marcados se asignan en orden numérico, uno por mes, solo el fin de semana. Se excluyen de las asignaciones automáticas entre semana y esta regla prevalece sobre su frecuencia y disponibilidad individual.</p>
+                                <div id="territoriosRotacionFinDeSemana" class="cartas-availability-list"></div>
+                            </div>
+                        </details>
                     </div>
                 </div>
             </div>

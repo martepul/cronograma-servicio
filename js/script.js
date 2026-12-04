@@ -1389,10 +1389,18 @@
         const cartasActiva = document.getElementById('reglaCartasActiva');
         if (!visitaActiva || !plantillaVisita || !gruposPorMes || !cartasActiva) return;
 
+        const actualizarEstado = (checkbox, statusId) => {
+            const estado = document.getElementById(statusId);
+            if (!estado) return;
+            estado.textContent = checkbox.checked ? 'Activa' : 'Inactiva';
+            estado.dataset.active = String(checkbox.checked);
+        };
         const reglas = state.reglasGeneracion;
         visitaActiva.checked = reglas.visita.activa;
+        actualizarEstado(visitaActiva, 'estadoReglaVisita');
         visitaActiva.onchange = () => {
             reglas.visita.activa = visitaActiva.checked;
+            actualizarEstado(visitaActiva, 'estadoReglaVisita');
             actualizarTodo();
         };
 
@@ -1427,8 +1435,10 @@
         }
 
         cartasActiva.checked = reglas.cartas.activa;
+        actualizarEstado(cartasActiva, 'estadoReglaCartas');
         cartasActiva.onchange = () => {
             reglas.cartas.activa = cartasActiva.checked;
+            actualizarEstado(cartasActiva, 'estadoReglaCartas');
             actualizarTodo();
         };
 
@@ -1490,8 +1500,10 @@
         const listaRotacionFinDeSemana = document.getElementById('territoriosRotacionFinDeSemana');
         if (rotacionFinDeSemanaActiva && listaRotacionFinDeSemana) {
             rotacionFinDeSemanaActiva.checked = reglas.finDeSemana.activa;
+            actualizarEstado(rotacionFinDeSemanaActiva, 'estadoReglaRotacion');
             rotacionFinDeSemanaActiva.onchange = () => {
                 reglas.finDeSemana.activa = rotacionFinDeSemanaActiva.checked;
+                actualizarEstado(rotacionFinDeSemanaActiva, 'estadoReglaRotacion');
                 actualizarTodo();
             };
 
@@ -1533,7 +1545,19 @@
 
         const fijos = state.reglasGeneracion.fijos;
         chkActiva.checked = fijos.activa;
-        chkActiva.onchange = () => { fijos.activa = chkActiva.checked; saveToStorage(); };
+        const estadoFijos = document.getElementById('estadoReglaFijos');
+        if (estadoFijos) {
+            estadoFijos.textContent = chkActiva.checked ? 'Activa' : 'Inactiva';
+            estadoFijos.dataset.active = String(chkActiva.checked);
+        }
+        chkActiva.onchange = () => {
+            fijos.activa = chkActiva.checked;
+            if (estadoFijos) {
+                estadoFijos.textContent = chkActiva.checked ? 'Activa' : 'Inactiva';
+                estadoFijos.dataset.active = String(chkActiva.checked);
+            }
+            saveToStorage();
+        };
 
         const ordenDias = [1, 2, 3, 4, 5, 6, 0];
         lista.innerHTML = '';
