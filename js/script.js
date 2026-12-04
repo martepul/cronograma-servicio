@@ -54,7 +54,7 @@
     const getFamiliaTerritorio = (territorio) =>
         getParteTerritorio(territorio)?.base || territorio.trim().toLocaleLowerCase();
     const esTerritorioRotacionFinDeSemana = (territorio) =>
-        !getParteTerritorio(territorio) && /^(?:territorio\s*)?(10|11|12|13)$/i.test(territorio.trim());
+        !getParteTerritorio(territorio) && !territorio.toLocaleLowerCase().includes('cartas');
 
     const INITIAL_LUGARES = [];
     const INITIAL_MAPA = {};
@@ -1512,7 +1512,7 @@
             if (opcionesRotacion.length === 0) {
                 const mensaje = document.createElement('small');
                 mensaje.className = 'settings-help';
-                mensaje.textContent = 'Añade los territorios completos 10, 11, 12 o 13 para configurar la rotación.';
+                mensaje.textContent = 'Añade y vincula territorios completos en “Lugares y territorios” para poder seleccionarlos aquí.';
                 listaRotacionFinDeSemana.appendChild(mensaje);
             } else {
                 opcionesRotacion.forEach(territorio => {
