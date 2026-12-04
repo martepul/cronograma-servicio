@@ -145,7 +145,8 @@
             visita: { activa: true, plantilla: 'Visita del superintendente de servicio al {grupo}', gruposPorMes: {} },
             cartas: { activa: true, semanas: [1, 3], dias: [3, 5] },
             finDeSemana: { activa: true, territorios: [] },
-            fijos: { activa: true, items: FIJOS_POR_DEFECTO() }
+            fijos: { activa: true, items: FIJOS_POR_DEFECTO() },
+            eventos: []
         },
         uiState: { openGroups: {} }
     };
@@ -186,6 +187,52 @@
         return new Date(y, m - 1, day);
     };
 
+    const esFechaISOValida = (valor) => {
+        if (typeof valor !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
+        const [year, month, day] = valor.split('-').map(Number);
+        const fecha = new Date(year, month - 1, day);
+        return fecha.getFullYear() === year && fecha.getMonth() === month - 1 && fecha.getDate() === day;
+    };
+
+    const obtenerFechasEvento = (evento) => {
+        if (!esFechaISOValida(evento.inicio) || !esFechaISOValida(evento.fin) || evento.inicio > evento.fin) return [];
+        const fechas = [];
+        const fecha = stringToDate(evento.inicio);
+        const final = stringToDate(evento.fin);
+        while (fecha <= final) {
+            fechas.push(fecha.toISOString().split('T')[0]);
+            fecha.setDate(fecha.getDate() + 1);
+        }
+        return fechas;
+    };
+
+    const obtenerEventosParaFecha = (fechaId) =>
+        state.reglasGeneracion.eventos.filter(evento =>
+            esFechaISOValida(evento.inicio) &&
+            esFechaISOValida(evento.fin) &&
+            evento.inicio <= evento.fin &&
+            fechaId >= evento.inicio &&
+            fechaId <= evento.fin
+        );
+
+    const esDiaSinServicioPorEvento = (fechaId) => {
+        const eventos = obtenerEventosParaFecha(fechaId);
+        return eventos.length > 0 && eventos.some(evento =>
+            !Array.isArray(evento.diasConServicio) || !evento.diasConServicio.includes(fechaId)
+        );
+    };
+
+    const obtenerNotasDeEventos = (fechas) => {
+        const notas = new Map();
+        fechas.forEach(fecha => {
+            const fechaId = fecha.toISOString().split('T')[0];
+            const nombres = obtenerEventosParaFecha(fechaId)
+                .map(evento => evento.nombre.trim() || 'Evento');
+            if (nombres.length > 0) notas.set(fechaId, nombres.join(' · '));
+        });
+        return notas;
+    };
+
     const generarFechasDiarias = () => {
         const inicio = els.fInicio.value;
         const final = els.fFinal.value;
@@ -195,7 +242,9 @@
         const fEnd = stringToDate(final);
         while (f <= fEnd) {
             const diaIndex = f.getDay();
-            if (state.configDias[diaIndex]?.m || state.configDias[diaIndex]?.t || esDomingoVisitaConGrupo(f)) {
+            const fechaId = f.toISOString().split('T')[0];
+            if (state.configDias[diaIndex]?.m || state.configDias[diaIndex]?.t ||
+                esDomingoVisitaConGrupo(f) || obtenerEventosParaFecha(fechaId).length > 0) {
                 lista.push(new Date(f));
             }
             f.setDate(f.getDate() + 1);
@@ -294,6 +343,10 @@
             mes.setMonth(mes.getMonth() + 1);
         }
 
+        [...esperadas.keys()].forEach(fecha => {
+            if (esDiaSinServicioPorEvento(fecha)) esperadas.delete(fecha);
+        });
+
         if (esperadas.size === 0) {
             Object.keys(state.filasExtras).forEach(fecha => {
                 if (fecha < inicio || fecha > final || state.bloqueados[fecha]) return;
@@ -344,12 +397,14 @@
         if (!state.reglasGeneracion.visita.activa) return notas;
 
         fechas.forEach(fecha => {
+            const fechaId = fecha.toISOString().split('T')[0];
+            if (esDiaSinServicioPorEvento(fechaId)) return;
             if (obtenerSemanaDelMes(fecha) !== 1) return;
             const mesId = `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}`;
             const grupo = state.reglasGeneracion.visita.gruposPorMes[mesId];
             const nota = state.reglasGeneracion.visita.plantilla.trim();
             if (!grupo || !nota || notas.has(mesId)) return;
-            notas.set(mesId, { fechaId: fecha.toISOString().split('T')[0], texto: nota.replace(/\{grupo\}/gi, grupo) });
+            notas.set(mesId, { fechaId, texto: nota.replace(/\{grupo\}/gi, grupo) });
         });
 
         return new Map([...notas.values()].map(nota => [nota.fechaId, nota.texto]));
@@ -448,7 +503,19 @@
                                     ocurrencia: ['todos', 'primero', 'ultimo'].includes(item.ocurrencia) ? item.ocurrencia : 'todos'
                                 }))
                             : FIJOS_POR_DEFECTO()
-                    }
+                    },
+                    eventos: Array.isArray(reglasGuardadas.eventos)
+                        ? reglasGuardadas.eventos
+                            .filter(evento => evento && typeof evento === 'object' && !Array.isArray(evento))
+                            .map(evento => ({
+                                nombre: typeof evento.nombre === 'string' ? evento.nombre : 'Asamblea',
+                                inicio: esFechaISOValida(evento.inicio) ? evento.inicio : '',
+                                fin: esFechaISOValida(evento.fin) ? evento.fin : '',
+                                diasConServicio: Array.isArray(evento.diasConServicio)
+                                    ? [...new Set(evento.diasConServicio.filter(esFechaISOValida))]
+                                    : []
+                            }))
+                        : []
                 };
             }
 
@@ -663,6 +730,7 @@
         let requiereMinisterial = false;
         fechas.forEach(fecha => {
             const id = fecha.toISOString().split('T')[0];
+            if (esDiaSinServicioPorEvento(id)) return;
             if ((targetId && targetId !== id) || state.bloqueados[id]) return;
             ['M', 'T'].forEach(turno => {
                 const customH = state.horariosCustom[id] || {};
@@ -711,7 +779,9 @@
         const territoriosRotativos = reglaFinDeSemana.activa
             ? reglaFinDeSemana.territorios.filter(territorio => todosTer.includes(territorio))
             : [];
-        const fechasCartas = fechas.filter(esFechaCartas);
+        const fechasCartas = fechas.filter(fecha =>
+            !esDiaSinServicioPorEvento(fecha.toISOString().split('T')[0]) && esFechaCartas(fecha)
+        );
         const fechaCartasSinTarde = reglaCartasActiva && fechasCartas.some(fecha => {
             const customH = state.horariosCustom[fecha.toISOString().split('T')[0]] || {};
             const horaTarde = customH.t !== undefined && customH.t !== ''
@@ -734,15 +804,25 @@
         fechas.forEach(f => {
             const id = f.toISOString().split('T')[0];
 
-            if (!state.bloqueados[id] && (!targetId || targetId === id)) {
-                if (!state.asignaciones[id]) state.asignaciones[id] = {};
-                delete state.asignaciones[id].lugM;
-                delete state.asignaciones[id].terM;
-                delete state.asignaciones[id].condM;
-                delete state.asignaciones[id].lugT;
-                delete state.asignaciones[id].terT;
-                delete state.asignaciones[id].condT;
+            if (!targetId || targetId === id) {
+                if (esDiaSinServicioPorEvento(id)) {
+                    delete state.asignaciones[id];
+                    delete state.manuales[id];
+                    delete state.filasExtras[id];
+                    return;
+                }
+
+                if (!state.bloqueados[id]) {
+                    if (!state.asignaciones[id]) state.asignaciones[id] = {};
+                    delete state.asignaciones[id].lugM;
+                    delete state.asignaciones[id].terM;
+                    delete state.asignaciones[id].condM;
+                    delete state.asignaciones[id].lugT;
+                    delete state.asignaciones[id].terT;
+                    delete state.asignaciones[id].condT;
+                }
             }
+            if (esDiaSinServicioPorEvento(id)) return;
 
             ['M', 'T'].forEach(turno => {
                 const terManual = state.manuales[id]?.[`ter${turno}`];
@@ -858,7 +938,7 @@
         });
         fechasOrdenadas.forEach(f => {
             const id = f.toISOString().split('T')[0];
-            if ((targetId && id !== targetId) || state.bloqueados[id]) return;
+            if ((targetId && id !== targetId) || state.bloqueados[id] || esDiaSinServicioPorEvento(id)) return;
 
             if (!state.asignaciones[id]) state.asignaciones[id] = {};
             const asig = state.asignaciones[id];
@@ -1535,6 +1615,144 @@
         }
 
         renderFijos();
+        renderEventosGeneracion();
+    }
+
+    function renderEventosGeneracion() {
+        const lista = document.getElementById('listaEventosGeneracion');
+        const btnAgregar = document.getElementById('btnAgregarEventoGeneracion');
+        const estado = document.getElementById('estadoEventosGeneracion');
+        if (!lista || !btnAgregar || !estado) return;
+
+        const eventos = state.reglasGeneracion.eventos;
+        estado.textContent = eventos.length === 0
+            ? 'Sin eventos'
+            : `${eventos.length} ${eventos.length === 1 ? 'evento' : 'eventos'}`;
+        lista.innerHTML = '';
+
+        if (eventos.length === 0) {
+            const vacio = document.createElement('p');
+            vacio.className = 'event-empty';
+            vacio.textContent = 'Todavía no has agregado eventos.';
+            lista.appendChild(vacio);
+        }
+
+        const persistirCambios = () => {
+            renderEventosGeneracion();
+            renderTabla();
+            saveToStorage();
+        };
+
+        eventos.forEach((evento, index) => {
+            const tarjeta = document.createElement('article');
+            tarjeta.className = 'event-item';
+
+            const encabezado = document.createElement('div');
+            encabezado.className = 'event-item-header';
+            const titulo = document.createElement('strong');
+            titulo.textContent = `Evento ${index + 1}`;
+            const btnQuitar = document.createElement('button');
+            btnQuitar.type = 'button';
+            btnQuitar.className = 'event-remove';
+            btnQuitar.textContent = 'Quitar';
+            btnQuitar.setAttribute('aria-label', `Quitar evento ${index + 1}`);
+            btnQuitar.onclick = () => {
+                eventos.splice(index, 1);
+                persistirCambios();
+            };
+            encabezado.append(titulo, btnQuitar);
+
+            const campos = document.createElement('div');
+            campos.className = 'event-fields';
+            const nombreLabel = document.createElement('label');
+            nombreLabel.textContent = 'Nombre del evento';
+            const nombre = document.createElement('input');
+            nombre.type = 'text';
+            nombre.value = evento.nombre;
+            nombre.placeholder = 'Ej.: Asamblea regional';
+            nombreLabel.appendChild(nombre);
+            nombre.onchange = () => {
+                evento.nombre = nombre.value.trim();
+                persistirCambios();
+            };
+
+            const inicioLabel = document.createElement('label');
+            inicioLabel.textContent = 'Desde';
+            const inicio = document.createElement('input');
+            inicio.type = 'date';
+            inicio.value = evento.inicio;
+            inicioLabel.appendChild(inicio);
+
+            const finLabel = document.createElement('label');
+            finLabel.textContent = 'Hasta';
+            const fin = document.createElement('input');
+            fin.type = 'date';
+            fin.value = evento.fin;
+            fin.min = evento.inicio;
+            finLabel.appendChild(fin);
+
+            const actualizarFechas = () => {
+                evento.inicio = inicio.value;
+                evento.fin = fin.value;
+                fin.min = evento.inicio;
+                const fechas = new Set(obtenerFechasEvento(evento));
+                if (fechas.size > 0) {
+                    evento.diasConServicio = evento.diasConServicio.filter(fecha => fechas.has(fecha));
+                }
+                persistirCambios();
+            };
+            inicio.onchange = actualizarFechas;
+            fin.onchange = actualizarFechas;
+            campos.append(nombreLabel, inicioLabel, finLabel);
+
+            tarjeta.append(encabezado, campos);
+            if (evento.inicio && evento.fin && evento.inicio > evento.fin) {
+                const error = document.createElement('small');
+                error.className = 'event-validation';
+                error.textContent = 'La fecha final debe ser igual o posterior a la fecha inicial.';
+                tarjeta.appendChild(error);
+            } else {
+                const fechas = obtenerFechasEvento(evento);
+                if (fechas.length > 0) {
+                    const excepciones = document.createElement('div');
+                    excepciones.className = 'event-exceptions';
+                    const ayuda = document.createElement('small');
+                    ayuda.className = 'settings-help';
+                    ayuda.textContent = 'Marca solo los días en que sí habrá servicio:';
+                    excepciones.appendChild(ayuda);
+                    fechas.forEach(fecha => {
+                        const etiqueta = document.createElement('label');
+                        etiqueta.className = 'event-service-day';
+                        const casilla = document.createElement('input');
+                        casilla.type = 'checkbox';
+                        casilla.checked = evento.diasConServicio.includes(fecha);
+                        const texto = document.createElement('span');
+                        texto.textContent = stringToDate(fecha).toLocaleDateString('es-ES', {
+                            weekday: 'long',
+                            day: 'numeric',
+                            month: 'long'
+                        });
+                        casilla.onchange = () => {
+                            const dias = new Set(evento.diasConServicio);
+                            if (casilla.checked) dias.add(fecha);
+                            else dias.delete(fecha);
+                            evento.diasConServicio = [...dias];
+                            persistirCambios();
+                        };
+                        etiqueta.append(casilla, texto);
+                        excepciones.appendChild(etiqueta);
+                    });
+                    tarjeta.appendChild(excepciones);
+                }
+            }
+            lista.appendChild(tarjeta);
+        });
+
+        btnAgregar.onclick = () => {
+            eventos.push({ nombre: 'Asamblea', inicio: '', fin: '', diasConServicio: [] });
+            document.getElementById('panelEventosGeneracion').open = true;
+            persistirCambios();
+        };
     }
 
     function renderFijos() {
@@ -1813,14 +2031,19 @@
         els.tablaBody.innerHTML = '';
         const fechas = generarFechasDiarias();
         const notasVisita = obtenerNotasDeVisita(fechas);
+        const notasEventos = obtenerNotasDeEventos(fechas);
         const usoTerritorios = obtenerUsoTerritorios();
         fechas.forEach(f => {
             const id = f.toISOString().split('T')[0], locked = state.bloqueados[id], dNum = f.getDay(), cfg = state.configDias[dNum];
             const esFinde = (dNum === 0 || dNum === 6);
+            const diaSinServicio = esDiaSinServicioPorEvento(id);
             const customH = state.horariosCustom[id] || {};
             const hM = (customH.m !== undefined && customH.m !== '') ? customH.m : (esFinde ? (state.horario.mFin || state.horario.m) : state.horario.m);
             const hT = (customH.t !== undefined && customH.t !== '') ? customH.t : (esFinde ? (state.horario.tFin || state.horario.t) : state.horario.t);
-            const showM = cfg.m, showT = cfg.t && hT !== '', extras = state.filasExtras[id] || [], datos = obtenerDatosDia(id);
+            const showM = !diaSinServicio && cfg.m;
+            const showT = !diaSinServicio && cfg.t && hT !== '';
+            const extras = diaSinServicio ? [] : state.filasExtras[id] || [];
+            const datos = obtenerDatosDia(id);
 
             // Render marcador de semana custom si existe
             if (state.semanasCustom[id]) {
@@ -1858,6 +2081,17 @@
                 tdRegla.textContent = notasVisita.get(id);
                 trRegla.appendChild(tdRegla);
                 els.tablaBody.appendChild(trRegla);
+            }
+
+            if (notasEventos.has(id)) {
+                const trEvento = document.createElement('tr');
+                trEvento.className = 'comment-row rule-note-row event-note-row';
+                const tdEvento = document.createElement('td');
+                tdEvento.colSpan = 2 + state.colOrder.length + 1;
+                tdEvento.className = 'comment-cell rule-note-cell';
+                tdEvento.textContent = notasEventos.get(id);
+                trEvento.appendChild(tdEvento);
+                els.tablaBody.appendChild(trEvento);
             }
 
             if (state.comentarios[id]) {
@@ -2119,6 +2353,7 @@
         }
 
         const notasVisita = obtenerNotasDeVisita(fechas);
+        const notasEventos = obtenerNotasDeEventos(fechas);
         semanas.forEach(semana => {
             agregarFilaCombinada(
                 state.semanasCustom[semana.dias[0].toISOString().split('T')[0]] || semana.titulo,
@@ -2127,6 +2362,7 @@
             semana.dias.forEach(f => {
                 const id = f.toISOString().split('T')[0];
                 if (notasVisita.has(id)) agregarFilaCombinada(notasVisita.get(id).toUpperCase(), 'nota');
+                if (notasEventos.has(id)) agregarFilaCombinada(notasEventos.get(id).toUpperCase(), 'nota');
                 if (state.comentarios[id]) agregarFilaCombinada(state.comentarios[id].toUpperCase(), 'nota');
 
                 const dNum = f.getDay();
@@ -2139,9 +2375,10 @@
                     ? customH.t
                     : (esFinDeSemana ? (state.horario.tFin || state.horario.t) : state.horario.t);
                 const datos = obtenerDatosDia(id);
-                const extras = state.filasExtras[id] || [];
-                const mostrarManana = state.configDias[dNum].m;
-                const mostrarTarde = state.configDias[dNum].t && hT !== '';
+                const diaSinServicio = esDiaSinServicioPorEvento(id);
+                const extras = diaSinServicio ? [] : state.filasExtras[id] || [];
+                const mostrarManana = !diaSinServicio && state.configDias[dNum].m;
+                const mostrarTarde = !diaSinServicio && state.configDias[dNum].t && hT !== '';
                 const totalFilasDia = (mostrarManana ? 1 : 0) + (mostrarTarde ? 1 : 0) + extras.length;
                 let primeraFilaDia = true;
                 const primeraFila = filas.length;
@@ -2173,10 +2410,14 @@
                     filas.push(fila);
                 };
 
-                if (mostrarManana) agregarAsignacion(hM, datos, 'M');
-                extras.filter(extra => extra.turno === 'M').forEach(extra => agregarAsignacion(hM, extra, ''));
-                if (mostrarTarde) agregarAsignacion(hT, datos, 'T');
-                extras.filter(extra => extra.turno === 'T').forEach(extra => agregarAsignacion(hT, extra, ''));
+                if (totalFilasDia === 0) {
+                    filas.push([`${DIAS_SEMANA[dNum].slice(0, 3).toUpperCase()} ${f.getDate()}`, '', ...state.colOrder.map(() => '')]);
+                } else {
+                    if (mostrarManana) agregarAsignacion(hM, datos, 'M');
+                    extras.filter(extra => extra.turno === 'M').forEach(extra => agregarAsignacion(hM, extra, ''));
+                    if (mostrarTarde) agregarAsignacion(hT, datos, 'T');
+                    extras.filter(extra => extra.turno === 'T').forEach(extra => agregarAsignacion(hT, extra, ''));
+                }
                 if (totalFilasDia > 1) {
                     merges.push({
                         s: { r: primeraFila, c: 0 },
@@ -2243,6 +2484,7 @@
         const formatTime = (t) => { if (!t || !t.includes(':')) return '--:--'; let [h, m] = t.split(':').map(Number); const ampm = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return `${h}:${m < 10 ? '0' + m : m} ${ampm}`; };
         const { jsPDF } = window.jspdf; const doc = new jsPDF('p', 'mm', 'a4'); const fechas = generarFechasDiarias(); if (fechas.length === 0) return alert("Sin fechas.");
         const notasVisita = obtenerNotasDeVisita(fechas);
+        const notasEventos = obtenerNotasDeEventos(fechas);
 
         const semanas = [];
         const hasCustomWeeks = fechas.some(f => state.semanasCustom[f.toISOString().split('T')[0]]);
@@ -2294,12 +2536,15 @@
             s.forEach(f => {
                 const id = f.toISOString().split('T')[0];
                 if (notasVisita.has(id)) rows.push([{ content: notasVisita.get(id).toUpperCase(), colSpan: headers.length, styles: { halign: 'center', fillColor: [243, 238, 225], textColor: [117, 68, 54], fontStyle: 'bolditalic', fontSize: 9, cellPadding: 0.6 } }]);
+                if (notasEventos.has(id)) rows.push([{ content: notasEventos.get(id).toUpperCase(), colSpan: headers.length, styles: { halign: 'center', fillColor: [243, 238, 225], textColor: [117, 68, 54], fontStyle: 'bolditalic', fontSize: 9, cellPadding: 0.6 } }]);
                 if (state.comentarios[id]) rows.push([{ content: state.comentarios[id].toUpperCase(), colSpan: headers.length, styles: { halign: 'center', fillColor: [243, 238, 225], textColor: [117, 68, 54], fontStyle: 'bolditalic', fontSize: 9, cellPadding: 0.6 } }]);
                 const d = obtenerDatosDia(id), dNum = f.getDay(), cfg = state.configDias[dNum], esF = (dNum === 0 || dNum === 6);
                 const customH = state.horariosCustom[id] || {};
                 const hM = (customH.m !== undefined && customH.m !== '') ? customH.m : (esF ? (state.horario.mFin || state.horario.m) : state.horario.m);
                 const hT = (customH.t !== undefined && customH.t !== '') ? customH.t : (esF ? (state.horario.tFin || state.horario.t) : state.horario.t);
-                const ex = state.filasExtras[id] || [], sM = cfg.m, sT = cfg.t && hT !== '';
+                const diaSinServicio = esDiaSinServicioPorEvento(id);
+                const ex = diaSinServicio ? [] : state.filasExtras[id] || [];
+                const sM = !diaSinServicio && cfg.m, sT = !diaSinServicio && cfg.t && hT !== '';
                 let first = true; const total = (sM ? 1 : 0) + (sT ? 1 : 0) + ex.length;
                 const addR = (hora, src, turno = '') => {
                     const r = []; if (first) { r.push({ content: `${DIAS_SEMANA[dNum].slice(0, 3).toUpperCase()} ${f.getDate()}`, rowSpan: total, styles: { fontStyle: 'bold', valign: 'middle' } }); first = false; }
@@ -2311,8 +2556,12 @@
                         else val = val || "-"; r.push(val);
                     }); rows.push(r);
                 };
+                if (total === 0) {
+                rows.push([{ content: `${DIAS_SEMANA[dNum].slice(0, 3).toUpperCase()} ${f.getDate()}`, styles: { fontStyle: 'bold' } }, '', ...state.colOrder.map(() => '')]);
+                } else {
                 if (sM) addR(hM, d, 'M'); ex.filter(e => e.turno === 'M').forEach(x => addR(hM, x));
                 if (sT) addR(hT, d, 'T'); ex.filter(e => e.turno === 'T').forEach(x => addR(hT, x));
+                }
             });
         });
 
