@@ -1,7 +1,7 @@
 // Service worker: la app siempre intenta cargar la versión más reciente de tu
 // página (red primero) y, si no hay internet, usa la copia guardada.
 // Para forzar una limpieza de caché, cambia el número de VERSION.
-const VERSION = 'v8';
+const VERSION = 'v9';
 const CACHE = `cronograma-${VERSION}`;
 
 const ARCHIVOS = [
@@ -9,6 +9,7 @@ const ARCHIVOS = [
   './index.html',
   './css/style.css',
   './css/tema-meetgen.css',
+  './css/layout-refresh.css',
   './js/script.js',
   './favicon_io/favicon.ico',
   './manifest.webmanifest',

@@ -1,0 +1,960 @@
+:root {
+    --refresh-teal: #287c78;
+    --refresh-teal-soft: #e2f1ed;
+    --refresh-blue: #5278bd;
+    --refresh-blue-soft: #e9effa;
+    --refresh-violet: #8062ad;
+    --refresh-violet-soft: #f0eafa;
+    --refresh-coral: #bf634f;
+    --refresh-coral-soft: #f8e9e4;
+    --refresh-green: #4b8064;
+    --refresh-green-soft: #e7f1e8;
+    --refresh-shadow: 0 12px 32px rgb(65 62 47 / 6%);
+}
+
+[data-theme="dark"] {
+    --refresh-teal: #79c7bc;
+    --refresh-teal-soft: #263d39;
+    --refresh-blue: #9ab5eb;
+    --refresh-blue-soft: #2e3749;
+    --refresh-violet: #bea4e5;
+    --refresh-violet-soft: #3c3349;
+    --refresh-coral: #e39b86;
+    --refresh-coral-soft: #49332f;
+    --refresh-green: #92c7a2;
+    --refresh-green-soft: #2e4033;
+    --refresh-shadow: 0 14px 36px rgb(0 0 0 / 18%);
+}
+
+body {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1920px;
+    margin: 0 auto;
+    padding: clamp(12px, 2.2vw, 36px);
+    color: var(--text-main);
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+button {
+    min-height: 38px;
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--card-bg);
+    color: var(--text-main);
+    font-size: 0.88rem;
+    font-weight: 650;
+    line-height: 1.2;
+    text-transform: none;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+button:hover:not(:disabled) {
+    border-color: var(--refresh-blue);
+    background: var(--refresh-blue-soft);
+    color: var(--text-main);
+}
+
+button:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+input[type="text"],
+input[type="date"],
+input[type="time"],
+select,
+.hora {
+    min-height: 40px;
+    margin-bottom: 0;
+    padding: 8px 11px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--paper);
+    color: var(--text-main);
+}
+
+input:focus,
+select:focus {
+    border-color: var(--refresh-blue);
+    box-shadow: 0 0 0 3px var(--refresh-blue-soft);
+    outline: none;
+}
+
+.header-flex {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    margin-bottom: 18px;
+    padding: 0 0 18px;
+    border-bottom: 1px solid var(--border);
+    text-transform: none;
+}
+
+.header-flex::before {
+    content: none;
+}
+
+.brand {
+    min-width: 220px;
+}
+
+.brand-kicker {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--refresh-teal);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+}
+
+.header-title {
+    max-width: 780px;
+    color: var(--text-main);
+    font-family: var(--code-font);
+    font-size: clamp(1.35rem, 2.25vw, 2.15rem);
+    font-weight: 750;
+    letter-spacing: -0.045em;
+    line-height: 1.12;
+}
+
+#header-actions {
+    position: relative;
+    display: flex;
+    width: auto;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    overflow: visible;
+    padding: 0;
+}
+
+#header-actions > button {
+    white-space: nowrap;
+}
+
+#btnGenerarCronograma,
+#btnGenerarCronograma:hover:not(:disabled) {
+    border-color: var(--refresh-teal) !important;
+    background: var(--refresh-teal) !important;
+    color: #fff !important;
+}
+
+[data-theme="dark"] #btnGenerarCronograma,
+[data-theme="dark"] #btnGenerarCronograma:hover:not(:disabled) {
+    color: #192b29 !important;
+}
+
+#btnExportPDFHeader,
+#btnExportPDFHeader:hover:not(:disabled) {
+    border-color: transparent !important;
+    background: var(--refresh-coral-soft) !important;
+    color: var(--refresh-coral) !important;
+}
+
+#btnExportXLSX,
+#btnExportXLSX:hover:not(:disabled) {
+    border-color: transparent !important;
+    background: var(--refresh-green-soft) !important;
+    color: var(--refresh-green) !important;
+}
+
+#btnConfigTerritorios,
+#btnConfigTerritorios:hover:not(:disabled) {
+    border-color: transparent;
+    background: var(--refresh-blue-soft);
+    color: var(--refresh-blue);
+}
+
+.toolbar-more {
+    position: relative;
+}
+
+.toolbar-more > summary {
+    display: flex;
+    min-height: 38px;
+    align-items: center;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--card-bg);
+    color: var(--text-main);
+    font-size: 0.85rem;
+    font-weight: 650;
+    cursor: pointer;
+    list-style: none;
+    white-space: nowrap;
+}
+
+.toolbar-more > summary::-webkit-details-marker {
+    display: none;
+}
+
+.toolbar-more > summary::after {
+    margin-left: 9px;
+    color: var(--text-muted);
+    content: "⌄";
+}
+
+.toolbar-more[open] > summary {
+    border-color: var(--refresh-blue);
+}
+
+.toolbar-more-menu {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 8px);
+    right: 0;
+    display: grid;
+    width: 220px;
+    gap: 5px;
+    padding: 9px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--card-bg);
+    box-shadow: var(--refresh-shadow);
+}
+
+.toolbar-more-menu button {
+    width: 100%;
+    text-align: left;
+}
+
+.toolbar-more-menu #btnLimpiarAsignaciones {
+    color: var(--danger);
+}
+
+.date-range-panel,
+.schedule-panel {
+    margin-bottom: 16px;
+    padding: 18px 22px;
+    border: 1px solid var(--border) !important;
+    border-radius: 18px;
+    background: var(--card-bg);
+    box-shadow: var(--refresh-shadow);
+}
+
+.date-range-panel summary,
+.schedule-panel summary {
+    color: var(--text-main);
+    font-size: 0.98rem;
+    font-weight: 750;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.date-range-panel summary::after,
+.schedule-panel summary::after {
+    background: var(--refresh-blue-soft);
+    color: var(--refresh-blue);
+}
+
+.date-range-panel[open] summary,
+.schedule-panel[open] summary {
+    margin-bottom: 16px;
+}
+
+.date-range-controls {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.date-range-field label {
+    margin-bottom: 6px;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.date-range-field input,
+.date-range-field select {
+    width: 100%;
+}
+
+.main-layout {
+    display: block;
+    width: 100%;
+}
+
+.content-area {
+    width: 100%;
+    min-width: 0;
+}
+
+.table-container {
+    overflow: auto;
+    padding: 10px;
+    border: 1px solid var(--border) !important;
+    border-radius: 18px;
+    background: var(--card-bg);
+    box-shadow: var(--refresh-shadow);
+}
+
+table {
+    min-width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    color: var(--text-main);
+}
+
+th {
+    background: var(--refresh-blue-soft);
+    color: var(--text-main);
+    font-size: 0.76rem;
+    font-weight: 750;
+    letter-spacing: 0.025em;
+}
+
+th:first-child {
+    border-radius: 10px 0 0 10px;
+}
+
+th:last-child {
+    border-radius: 0 10px 10px 0;
+}
+
+td {
+    border-color: var(--border);
+}
+
+#cuerpoTabla tr:nth-child(even) td {
+    background: color-mix(in srgb, var(--refresh-blue-soft) 26%, var(--card-bg));
+}
+
+#cuerpoTabla tr:hover td {
+    background-color: var(--row-hover);
+}
+
+#cuerpoTabla td select,
+#cuerpoTabla td input[type="text"] {
+    min-height: 34px;
+    border-radius: 8px;
+    background: var(--paper);
+}
+
+.th-actions {
+    width: 190px !important;
+    min-width: 190px;
+}
+
+#cuerpoTabla td:last-child .actions-wrapper {
+    flex-direction: column !important;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 4px;
+}
+
+#cuerpoTabla td:last-child .main-actions,
+#cuerpoTabla td:last-child .extra-actions {
+    flex-wrap: nowrap !important;
+    gap: 4px;
+}
+
+#cuerpoTabla td:last-child .actions-wrapper button {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+}
+
+.turno-m,
+[data-theme="dark"] .turno-m {
+    border-left-color: var(--refresh-teal);
+    background: var(--refresh-teal-soft);
+}
+
+.turno-t,
+[data-theme="dark"] .turno-t {
+    border-left-color: var(--refresh-violet);
+    background: var(--refresh-violet-soft);
+}
+
+#cuerpoTabla tr.week-row {
+    background: var(--refresh-blue);
+}
+
+#cuerpoTabla tr.week-row td {
+    background: transparent !important;
+    color: #fff;
+}
+
+#cuerpoTabla tr.comment-row {
+    background: var(--refresh-coral-soft);
+}
+
+#cuerpoTabla .comment-cell {
+    border-color: transparent !important;
+    color: var(--refresh-coral) !important;
+}
+
+.modal-overlay {
+    align-items: center;
+    padding: 20px;
+    background: var(--overlay);
+    backdrop-filter: blur(7px);
+}
+
+.modal-content.settings-modal {
+    display: flex;
+    width: min(100%, 1280px);
+    max-height: min(92dvh, 1050px);
+    flex-direction: column;
+    padding: clamp(18px, 2.4vw, 30px);
+    overflow: hidden;
+    border: 1px solid var(--border) !important;
+    border-radius: 22px;
+    background: var(--card-bg);
+    box-shadow: var(--refresh-shadow);
+}
+
+.modal-header {
+    flex: 0 0 auto;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.modal-header h3 {
+    color: var(--text-main);
+    font-family: var(--code-font);
+    font-size: 1.2rem;
+    font-weight: 750;
+}
+
+.btn-close-modal {
+    min-width: 38px;
+    border-radius: 50%;
+    color: var(--text-muted);
+    font-size: 1.25rem;
+}
+
+.modal-body {
+    min-height: 0;
+    overflow: auto;
+}
+
+.settings-description {
+    max-width: 850px;
+    margin: 0 0 16px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.tabs {
+    position: sticky;
+    z-index: 5;
+    top: 0;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin: 0 0 18px;
+    padding: 5px;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: var(--bg);
+    scrollbar-width: thin;
+}
+
+.tab-button {
+    flex: 0 0 auto;
+    min-height: 38px;
+    margin: 0;
+    padding: 8px 13px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.83rem;
+    white-space: nowrap;
+}
+
+.tab-button.active,
+.tab-button.active:hover {
+    border: 0;
+    background: var(--refresh-teal);
+    color: #fff;
+}
+
+[data-theme="dark"] .tab-button.active,
+[data-theme="dark"] .tab-button.active:hover {
+    color: #192b29;
+}
+
+.tab-pane {
+    display: none;
+}
+
+.tab-pane.active {
+    display: block;
+}
+
+#reglasPane.active,
+#vistaPane.active {
+    display: grid;
+    gap: 16px;
+}
+
+.view-settings-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.view-setting-card {
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--bg);
+}
+
+.view-setting-card:first-child {
+    border-top: 3px solid var(--refresh-blue);
+}
+
+.view-setting-card:last-child {
+    border-top: 3px solid var(--refresh-violet);
+}
+
+.view-setting-card h3 {
+    margin: 0 0 4px;
+    color: var(--text-main);
+    font-size: 0.98rem;
+    font-weight: 750;
+    text-transform: none;
+}
+
+.view-setting-card h3::before {
+    content: none;
+}
+
+.view-setting-card .settings-help {
+    margin: 0 0 12px;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.columns-grid {
+    gap: 8px;
+}
+
+.lb-col {
+    justify-content: flex-start;
+    min-height: 38px;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--card-bg);
+    font-size: 0.82rem;
+}
+
+.lb-col input {
+    margin: 0 7px 0 0;
+}
+
+.day-config-row {
+    display: grid;
+    grid-template-columns: minmax(78px, 1fr) repeat(2, minmax(90px, 1fr));
+    gap: 7px;
+}
+
+.day-config-row > span {
+    width: auto !important;
+    align-self: center;
+    color: var(--text-main);
+    font-size: 0.82rem;
+    font-weight: 650;
+}
+
+.day-config-row label {
+    justify-content: space-between;
+    min-height: 34px;
+    padding: 5px 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card-bg);
+    font-size: 0.75rem;
+}
+
+.day-config-row input[type="checkbox"] {
+    margin: 0;
+}
+
+#vistaPane .schedule-panel {
+    margin: 0;
+    border-radius: 16px;
+    box-shadow: none;
+}
+
+.schedule-time-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.schedule-time-groups .time-group {
+    margin: 0;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--refresh-teal);
+    border-radius: 13px;
+    background: var(--refresh-teal-soft);
+}
+
+.schedule-time-groups .time-group:nth-child(2) {
+    border-left-color: var(--refresh-violet);
+    background: var(--refresh-violet-soft);
+}
+
+.time-group > label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--text-main);
+    font-size: 0.85rem;
+}
+
+.time-row {
+    gap: 10px;
+}
+
+.time-row span {
+    flex-basis: 68px;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.time-row .hora {
+    width: auto;
+    flex: 1;
+}
+
+.schedule-footer {
+    align-items: center;
+    margin-top: 14px;
+}
+
+.schedule-footer small {
+    color: var(--text-muted);
+    font-size: 0.77rem;
+}
+
+.time-setting-buttons {
+    margin: 0;
+}
+
+.time-setting-buttons #btnFijarHorario {
+    border-color: var(--refresh-teal);
+    background: var(--refresh-teal);
+    color: #fff;
+}
+
+.time-setting-buttons #btnLimpiarHorario {
+    color: var(--text-muted);
+}
+
+@media (max-width: 1100px) {
+    .header-flex {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    #header-actions {
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 850px) {
+    #header-actions {
+        position: relative;
+        inset: auto;
+        display: flex;
+        width: 100% !important;
+        max-width: none;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 0;
+        overflow: visible;
+        border-radius: 0;
+        background: transparent;
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+
+    #header-actions button {
+        flex: 0 0 auto;
+        border: 1px solid var(--border);
+        background: var(--card-bg);
+        color: var(--text-main);
+    }
+
+    #header-actions #btnGenerarCronograma,
+    #header-actions #btnGenerarCronograma:hover:not(:disabled) {
+        border-color: var(--refresh-teal) !important;
+        background: var(--refresh-teal) !important;
+        color: #fff !important;
+    }
+
+    [data-theme="dark"] #header-actions #btnGenerarCronograma,
+    [data-theme="dark"] #header-actions #btnGenerarCronograma:hover:not(:disabled) {
+        color: #192b29 !important;
+    }
+
+    #header-actions #btnExportPDFHeader,
+    #header-actions #btnExportPDFHeader:hover:not(:disabled) {
+        border-color: transparent !important;
+        background: var(--refresh-coral-soft) !important;
+        color: var(--refresh-coral) !important;
+    }
+
+    #header-actions #btnExportXLSX,
+    #header-actions #btnExportXLSX:hover:not(:disabled) {
+        border-color: transparent !important;
+        background: var(--refresh-green-soft) !important;
+        color: var(--refresh-green) !important;
+    }
+
+    #header-actions #btnConfigTerritorios,
+    #header-actions #btnConfigTerritorios:hover:not(:disabled) {
+        border-color: transparent;
+        background: var(--refresh-blue-soft);
+        color: var(--refresh-blue);
+    }
+
+    #header-actions .toolbar-more > summary {
+        border: 1px solid var(--border);
+        background: var(--card-bg);
+        color: var(--text-main);
+    }
+}
+
+@media (max-width: 700px) {
+    body {
+        padding: 12px 12px calc(18px + env(safe-area-inset-bottom));
+    }
+
+    .header-flex {
+        gap: 12px;
+        margin-bottom: 13px;
+        padding-bottom: 13px;
+    }
+
+    .brand {
+        min-width: 0;
+    }
+
+    .brand-kicker {
+        margin-bottom: 4px;
+        font-size: 0.63rem;
+    }
+
+    .header-title {
+        font-size: clamp(1.28rem, 5.2vw, 1.7rem);
+        line-height: 1.1;
+    }
+
+    #header-actions {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+    }
+
+    #header-actions > button,
+    .toolbar-more > summary {
+        min-width: 0;
+        min-height: 40px;
+        justify-content: center;
+        padding: 7px 5px;
+        font-size: 0.76rem;
+        text-align: center;
+        white-space: normal;
+    }
+
+    #btnGenerarCronograma,
+    #btnConfigTerritorios,
+    .toolbar-more {
+        grid-column: span 2;
+    }
+
+    .toolbar-more > summary {
+        height: 100%;
+    }
+
+    .toolbar-more-menu {
+        top: auto;
+        right: 0;
+        bottom: calc(100% + 8px);
+        width: min(84vw, 320px);
+    }
+
+    .toolbar-more-menu button {
+        justify-content: flex-start;
+        min-height: 42px;
+        padding: 9px 12px;
+        text-align: left;
+    }
+
+    .date-range-panel {
+        margin-bottom: 12px;
+        padding: 15px;
+        border-radius: 16px;
+    }
+
+    .date-range-controls {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .date-range-field label {
+        font-size: 0.72rem;
+    }
+
+    .date-range-field input,
+    .date-range-field select {
+        min-width: 0;
+        padding-inline: 8px;
+        font-size: 0.82rem;
+    }
+
+    .table-container {
+        padding: 7px;
+        border-radius: 15px;
+    }
+
+    #cuerpoTabla td:last-child .actions-wrapper {
+        flex-direction: row !important;
+        flex-wrap: wrap;
+    }
+
+    .modal-overlay {
+        align-items: flex-end;
+        padding: 0;
+    }
+
+    .modal-content.settings-modal {
+        width: 100%;
+        max-height: calc(94dvh - env(safe-area-inset-top));
+        padding: 14px 12px calc(14px + env(safe-area-inset-bottom));
+        border-radius: 20px 20px 0 0;
+    }
+
+    .modal-header {
+        margin-bottom: 9px;
+        padding-bottom: 9px;
+    }
+
+    .modal-header h3 {
+        font-size: 1.02rem;
+    }
+
+    .settings-description {
+        margin-bottom: 12px;
+        font-size: 0.8rem;
+    }
+
+    .tabs {
+        top: -1px;
+        gap: 4px;
+        margin-bottom: 12px;
+        padding: 4px;
+        border-radius: 11px;
+    }
+
+    .tab-button {
+        min-height: 36px;
+        padding: 7px 10px;
+        font-size: 0.76rem;
+    }
+
+    .view-settings-grid,
+    .schedule-time-groups {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .view-setting-card {
+        padding: 14px;
+        border-radius: 13px;
+    }
+
+    .day-config-row {
+        grid-template-columns: minmax(70px, 0.85fr) repeat(2, minmax(0, 1fr));
+        gap: 5px;
+    }
+
+    .day-config-row label {
+        padding: 5px;
+        font-size: 0.7rem;
+    }
+
+    .schedule-panel {
+        padding: 15px;
+    }
+
+    .schedule-footer {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .schedule-footer small {
+        line-height: 1.4;
+    }
+
+    .time-setting-buttons {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 380px) {
+    body {
+        padding-inline: 9px;
+    }
+
+    #header-actions {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 4px;
+    }
+
+    #header-actions > button,
+    .toolbar-more > summary {
+        padding-inline: 3px;
+        font-size: 0.7rem;
+    }
+
+    .date-range-controls {
+        gap: 7px;
+    }
+
+    .date-range-field input,
+    .date-range-field select {
+        font-size: 0.75rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}

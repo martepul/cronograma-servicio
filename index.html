@@ -12,6 +12,7 @@
 
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/tema-meetgen.css">
+    <link rel="stylesheet" href="css/layout-refresh.css">
     <link rel="icon" type="image/x-icon" href="favicon_io/favicon.ico">
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#F9F4EA">
@@ -29,29 +30,30 @@
 <body>
 
     <div class="header-flex">
-        <h1 class="header-title">Cronograma de servicio de casa en casa</h1>
+        <div class="brand">
+            <span class="brand-kicker">PLANIFICADOR MENSUAL</span>
+            <h1 class="header-title">Cronograma de servicio de casa en casa</h1>
+        </div>
         <div id="header-actions">
-            <button id="btnToggleTheme">🌓 Modo</button>
-            <button id="btnBloquearTodo">🔒 Bloquear Todo</button>
-            <button id="btnConfigTerritorios">⚙️ Configuración</button>
-            <button id="btnGenerarCronograma"
-                style="background: var(--primary); color: var(--bg); font-weight: bold; border: none;">📅
-                Generar</button>
-            <button id="btnLimpiarAsignaciones">🗑️ Vaciar todo</button>
-            <button id="toggleSidebar">
-                <span id="sidebarIcon" class="icon">⚙️</span>
-                <span id="sidebarText" class="text">Configuración</span>
-            </button>
-            <button id="btnExportSave">💾 Guardar</button>
-            <button id="btnImportSave">📂 Cargar</button>
-            <input type="file" id="fileSave" accept=".json,application/json" hidden>
-            <!-- Botón PDF agregado a la barra superior -->
-            <button id="btnExportPDFHeader" class="btn-export" style="margin: 0; width: auto;">📄 PDF</button>
-            <button id="btnExportXLSX" style="margin: 0; width: auto;">📊 XLSX</button>
+            <button type="button" id="btnGenerarCronograma" class="action-primary">Generar cronograma</button>
+            <button type="button" id="btnExportPDFHeader" class="action-export">PDF</button>
+            <button type="button" id="btnExportXLSX" class="action-export">Excel</button>
+            <button type="button" id="btnConfigTerritorios">Configuración</button>
+            <details class="toolbar-more">
+                <summary>Más acciones</summary>
+                <div class="toolbar-more-menu">
+                    <button type="button" id="btnToggleTheme">Cambiar tema</button>
+                    <button type="button" id="btnBloquearTodo">Bloquear días</button>
+                    <button type="button" id="btnLimpiarAsignaciones">Vaciar asignaciones</button>
+                    <button type="button" id="btnExportSave">Guardar respaldo</button>
+                    <button type="button" id="btnImportSave">Cargar respaldo</button>
+                    <input type="file" id="fileSave" accept=".json,application/json" hidden>
+                </div>
+            </details>
         </div>
     </div>
 
-    <details class="date-range-panel">
+    <details class="date-range-panel" open>
         <summary id="dateRangeTitle">Rango de fechas</summary>
         <div class="date-range-controls">
             <div class="date-range-field">
@@ -81,40 +83,7 @@
         </div>
     </details>
 
-    <details class="schedule-panel">
-        <summary id="scheduleTitle">Horarios de salida</summary>
-        <div class="schedule-time-groups">
-            <div class="time-group">
-                <label><strong>Entre Semana (Lun-Vie)</strong></label>
-                <div class="time-row">
-                    <span>Mañana:</span> <input class="hora" type="time" id="hMananaInput">
-                </div>
-                <div class="time-row">
-                    <span>Tarde:</span> <input class="hora" type="time" id="hTardeInput">
-                </div>
-            </div>
-
-            <div class="time-group">
-                <label><strong>Fines de Semana (Sáb-Dom)</strong></label>
-                <div class="time-row">
-                    <span>Mañana:</span> <input class="hora" type="time" id="hMananaFindeInput">
-                </div>
-                <div class="time-row">
-                    <span>Tarde:</span> <input class="hora" type="time" id="hTardeFindeInput">
-                </div>
-            </div>
-        </div>
-        <div class="schedule-footer">
-            <small>*Si no se establece horario para el fin de semana, se usará el horario de entre semana.</small>
-            <div class="time-setting-buttons">
-                <button id="btnFijarHorario">Guardar Horario</button>
-                <button id="btnLimpiarHorario">Borrar</button>
-            </div>
-        </div>
-    </details>
-
     <div class="main-layout">
-        <div id="sidebarOverlay" class="sidebar-overlay"></div>
         <div class="content-area">
             <div class="table-container">
                 <table id="tablaAsignaciones">
@@ -125,32 +94,7 @@
                     <tbody id="cuerpoTabla"></tbody>
                 </table>
             </div>
-            <button id="btnExportPDF" class="btn-export">📄 DESCARGAR PDF</button>
         </div>
-
-        <aside class="sidebar">
-            <div class="control-group">
-                <button class="btn-export">📄 DESCARGAR PDF</button>
-                <small style="color: #666; font-size: 0.8em;">*Para que el pdf refleje el mes deseado asegurese de
-                    seleccionar un rango de fechas dentro del mes.</small>
-
-                <div class="con_cl">
-                    <small style="color: #666; font-size: 0.8em;">*Seleccione las columnas en el orden deseado de
-                        izquierda a derecha.</small>
-                    <h3 class="t_s">Columnas</h3>
-                    <div class="columns-grid">
-                    </div>
-                </div>
-
-                <div class="cn_ds">
-                    <h3 class="t_s">Días y Turnos para la tabla</h3>
-                    <div class="dt" id="selectorDiasContainer">
-                    </div>
-                </div>
-
-            </div>
-
-        </aside>
     </div>
 
     <div id="modalTerritorios" class="modal-overlay" style="display:none;">
@@ -163,14 +107,63 @@
                 <p class="settings-description">El botón Generar utiliza los conductores, lugares, territorios y disponibilidades configurados aquí. Marca la designación de anciano o ministerial para las asignaciones de fin de semana.</p>
                 <div id="gestionContainer">
                     <div class="tabs">
-                        <button class="tab-button active" data-tab="conductores">Conductores</button>
+                        <button class="tab-button active" data-tab="vista">Vista y horarios</button>
+                        <button class="tab-button" data-tab="conductores">Conductores</button>
                         <button class="tab-button" data-tab="lugares">Lugares y territorios</button>
                         <button class="tab-button" data-tab="grupos">Grupos</button>
                         <button class="tab-button" data-tab="territorios">Disponibilidad territorial</button>
                         <button class="tab-button" data-tab="reglas">Reglas de generación</button>
                     </div>
 
-                    <div id="conductoresPane" class="tab-pane active">
+                    <div id="vistaPane" class="tab-pane active">
+                        <div class="view-settings-grid">
+                            <section class="view-setting-card">
+                                <h3>Columnas de la tabla</h3>
+                                <p class="settings-help">Selecciona las columnas y arrástralas para cambiar su orden.</p>
+                                <div class="columns-grid"></div>
+                            </section>
+
+                            <section class="view-setting-card">
+                                <h3>Días y turnos</h3>
+                                <p class="settings-help">Elige qué días y turnos aparecen en la tabla.</p>
+                                <div class="dt" id="selectorDiasContainer"></div>
+                            </section>
+                        </div>
+
+                        <details class="schedule-panel" open>
+                            <summary id="scheduleTitle">Horarios de salida</summary>
+                            <div class="schedule-time-groups">
+                                <div class="time-group">
+                                    <label><strong>Entre semana</strong></label>
+                                    <div class="time-row">
+                                        <span>Mañana:</span> <input class="hora" type="time" id="hMananaInput">
+                                    </div>
+                                    <div class="time-row">
+                                        <span>Tarde:</span> <input class="hora" type="time" id="hTardeInput">
+                                    </div>
+                                </div>
+
+                                <div class="time-group">
+                                    <label><strong>Fines de semana</strong></label>
+                                    <div class="time-row">
+                                        <span>Mañana:</span> <input class="hora" type="time" id="hMananaFindeInput">
+                                    </div>
+                                    <div class="time-row">
+                                        <span>Tarde:</span> <input class="hora" type="time" id="hTardeFindeInput">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="schedule-footer">
+                                <small>Si no se establece horario de fin de semana, se usará el de entre semana.</small>
+                                <div class="time-setting-buttons">
+                                    <button type="button" id="btnFijarHorario">Guardar horario</button>
+                                    <button type="button" id="btnLimpiarHorario">Borrar</button>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+
+                    <div id="conductoresPane" class="tab-pane">
                         <h3>Gestionar Conductores</h3>
                         <p class="settings-help">Para la asignación automática, marca ancianos y ministeriales: los fines de semana conducen ancianos, y un ministerial conduce una sola vez en el último día de fin de semana del mes. Los conductores fijos por día y turno se configuran en la pestaña “Reglas de generación”.</p>
                         <input type="text" id="nuevoConductorNombre" placeholder="Nombre...">

@@ -2604,8 +2604,7 @@
         document.getElementById('btnAgregarLugar').onclick = () => modificarLista('lugar', 'agregar');
         document.getElementById('btnAgregarGrupo').onclick = () => modificarLista('grupo', 'agregar');
         document.getElementById('btnLimpiarGrupos').onclick = () => modificarLista('grupo', 'borrarTodo');
-        document.querySelectorAll('#btnExportPDFHeader, #btnExportPDF, .sidebar .btn-export')
-            .forEach(btn => btn.addEventListener('click', exportarPDF));
+        document.getElementById('btnExportPDFHeader').addEventListener('click', exportarPDF);
         document.getElementById('btnExportXLSX').addEventListener('click', exportarXLSX);
         const inC = document.getElementById('fileConductores'); if (inC) inC.addEventListener('change', (e) => importarDesdeArchivo(e, 'conductor'));
         const inL = document.getElementById('fileLugares'); if (inL) inL.addEventListener('change', (e) => importarDesdeArchivo(e, 'lugar'));
@@ -2628,39 +2627,6 @@
             actualizarTodo();
         };
         els.btnBloquear.onclick = () => { const ids = generarFechasDiarias().map(f => f.toISOString().split('T')[0]), all = ids.every(i => state.bloqueados[i]); ids.forEach(i => state.bloqueados[i] = !all); actualizarTodo(); };
-
-        const layout = document.querySelector('.main-layout');
-        const sidebar = document.querySelector('.sidebar');
-        const sIcon = document.getElementById('sidebarIcon');
-        const sText = document.getElementById('sidebarText');
-
-        const updateUI = () => {
-            const isH = layout.classList.contains('sidebar-hidden'), isM = window.innerWidth <= 850;
-            sIcon.textContent = isM ? (isH ? "⚙️" : "❌") : (isH ? "➡️" : "⬅️");
-            sText.textContent = isM ? (isH ? "Panel" : "Cerrar") : (isH ? "Mostrar" : "Ocultar");
-        };
-
-        document.getElementById('toggleSidebar').onclick = (e) => {
-            e.stopPropagation();
-            layout.classList.toggle('sidebar-hidden');
-            updateUI();
-            setTimeout(actualizarTodo, 300);
-        };
-
-        if (sidebar) {
-            sidebar.onclick = (e) => {
-                const isMobile = window.innerWidth <= 850;
-                const clickedControl = e.target.closest('button, input, select, label, .tab-button, .btn-tag');
-                if (isMobile && !clickedControl) {
-                    layout.classList.add('sidebar-hidden');
-                    updateUI();
-                }
-            };
-        }
-
-        window.onresize = updateUI;
-        if (window.innerWidth <= 850) layout.classList.add('sidebar-hidden');
-        updateUI();
 
         document.getElementById('btnFijarHorario').onclick = () => { state.horario = { m: els.hManana.value, t: els.hTarde.value, mFin: els.hMananaFin.value, tFin: els.hTardeFin.value }; actualizarTodo(); };
         document.querySelectorAll('.tab-button').forEach(btn => btn.onclick = () => {
