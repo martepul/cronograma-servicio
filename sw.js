@@ -1,7 +1,7 @@
 // Service worker: la app siempre intenta cargar la versión más reciente de tu
 // página (red primero) y, si no hay internet, usa la copia guardada.
 // Para forzar una limpieza de caché, cambia el número de VERSION.
-const VERSION = 'v11';
+const VERSION = 'v12';
 const CACHE = `cronograma-${VERSION}`;
 
 const ARCHIVOS = [
@@ -42,7 +42,8 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   const esMio = url.origin === self.location.origin;
-  const esCDN = url.hostname === 'cdnjs.cloudflare.com' || url.hostname === 'cdn.jsdelivr.net';
+  const esCDN = url.hostname === 'cdnjs.cloudflare.com' || url.hostname === 'cdn.jsdelivr.net' ||
+    url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
   if (!esMio && !esCDN) return;
 
   if (esCDN) {

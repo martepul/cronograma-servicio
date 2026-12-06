@@ -1110,3 +1110,1059 @@ td {
         animation-iteration-count: 1 !important;
     }
 }
+
+
+/* =========================================================
+   REDISEÑO — se carga al FINAL (después de style.css,
+   tema-meetgen.css y layout-refresh.css).
+
+   Una sola paleta para todo:
+   · Bosque  → color de marca (botones, selección, acentos)
+   · Ámbar   → turno de mañana
+   · Pizarra → turno de tarde
+   · Rosa    → avisos y acciones de borrar
+   Si algún día quieres cambiar los colores, solo toca la
+   sección "1. PALETA".
+   ========================================================= */
+
+/* ---------- 1. PALETA ---------- */
+:root {
+    --brand: #1f5c4d;
+    --brand-hover: #174a3e;
+    --brand-deep: #17332c;
+    --brand-soft: #e4efea;
+    --brand-ring: rgb(31 92 77 / 22%);
+    --on-brand: #ffffff;
+
+    --am: #fbf0d8;
+    --am-hover: #f6e4bb;
+    --am-ink: #8a5f14;
+    --pm: #e6edf5;
+    --pm-hover: #d6e1ee;
+    --pm-ink: #3f6384;
+
+    --rose: #b4483c;
+    --rose-soft: #f9e6e3;
+    --ok: #2f7a57;
+    --ok-soft: #e1f0e7;
+
+    --canvas: #f2f4f1;
+    --surface: #ffffff;
+    --surface-2: #f7f9f6;
+    --ink: #17211d;
+    --ink-2: #66736c;
+    --line: #e4e9e5;
+    --line-strong: #cfd8d2;
+
+    --shadow-sm: 0 1px 2px rgb(23 33 29 / 6%), 0 1px 1px rgb(23 33 29 / 4%);
+    --shadow-md: 0 4px 14px rgb(23 33 29 / 7%), 0 1px 3px rgb(23 33 29 / 5%);
+    --shadow-lg: 0 18px 48px rgb(23 33 29 / 16%), 0 4px 12px rgb(23 33 29 / 8%);
+    --shadow-brand: 0 6px 16px rgb(31 92 77 / 28%);
+
+    --radius-card: 20px;
+    --radius-field: 12px;
+    --radius-cell: 14px;
+    --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+    --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%2366736c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E");
+
+    /* --- Se reasignan las variables de los tres archivos viejos --- */
+    --bg: var(--canvas);
+    --card-bg: var(--surface);
+    --card-accent: var(--surface-2);
+    --text-main: var(--ink);
+    --text-muted: var(--ink-2);
+    --primary: var(--brand);
+    --accent: var(--brand);
+    --accent-contrast: var(--on-brand);
+    --row-green: var(--brand-soft);
+    --row-alt: var(--surface-2);
+    --border: var(--line);
+    --border-th: var(--line-strong);
+    --row-hover: var(--surface-2);
+    --overlay: rgb(16 24 21 / 42%);
+    --shadow-strong: var(--shadow-md);
+    --pop: var(--am-ink);
+    --pop-contrast: var(--ink);
+    --pop-soft: var(--brand-soft);
+    --danger: var(--rose);
+    --danger-contrast: #ffffff;
+    --danger-soft: var(--rose-soft);
+    --paper: var(--surface);
+    --action-bar: var(--brand);
+    --action-bar-hover: var(--brand-hover);
+    --action-bar-text: var(--on-brand);
+    --r-lg: var(--radius-card);
+    --r-md: var(--radius-field);
+    --code-font: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --heading-font: var(--code-font);
+
+    --refresh-teal: var(--brand);
+    --refresh-teal-soft: var(--brand-soft);
+    --refresh-blue: var(--brand);
+    --refresh-blue-soft: var(--brand-soft);
+    --refresh-week: var(--brand-deep);
+    --refresh-violet: var(--pm-ink);
+    --refresh-violet-soft: var(--pm);
+    --refresh-coral: var(--rose);
+    --refresh-coral-soft: var(--rose-soft);
+    --refresh-green: var(--ok);
+    --refresh-green-soft: var(--ok-soft);
+    --refresh-amber: var(--am-ink);
+    --refresh-amber-soft: var(--am);
+    --refresh-morning-bg: var(--am);
+    --refresh-morning-hover: var(--am-hover);
+    --refresh-afternoon-bg: var(--pm);
+    --refresh-afternoon-hover: var(--pm-hover);
+    --refresh-select-bg: var(--surface);
+    --refresh-select-hover: var(--brand-soft);
+    --refresh-select-outline: var(--line-strong);
+    --refresh-pill-bg: var(--brand);
+    --refresh-pill-text: var(--on-brand);
+    --refresh-pill-hover: var(--brand-hover);
+    --refresh-shadow: var(--shadow-md);
+}
+
+[data-theme="dark"] {
+    --brand: #6fd1b4;
+    --brand-hover: #8adfc5;
+    --brand-deep: #1c3a32;
+    --brand-soft: #1b2f2a;
+    --brand-ring: rgb(111 209 180 / 28%);
+    --on-brand: #0c1a16;
+
+    --am: #34290f;
+    --am-hover: #43361a;
+    --am-ink: #e6bd62;
+    --pm: #1b2a3a;
+    --pm-hover: #243649;
+    --pm-ink: #94b8dd;
+
+    --rose: #ec8a7e;
+    --rose-soft: #3a211e;
+    --ok: #7fd3a4;
+    --ok-soft: #1c3128;
+
+    --canvas: #0e1412;
+    --surface: #161d1a;
+    --surface-2: #1b2320;
+    --ink: #e8eeea;
+    --ink-2: #96a59d;
+    --line: #25302b;
+    --line-strong: #34423b;
+
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 40%);
+    --shadow-md: 0 6px 18px rgb(0 0 0 / 34%), 0 1px 3px rgb(0 0 0 / 30%);
+    --shadow-lg: 0 24px 60px rgb(0 0 0 / 55%), 0 4px 14px rgb(0 0 0 / 35%);
+    --shadow-brand: 0 6px 18px rgb(111 209 180 / 22%);
+    --overlay: rgb(0 0 0 / 62%);
+    --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%2396a59d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E");
+}
+
+/* ---------- 2. BASE ---------- */
+html {
+    background: var(--canvas);
+}
+
+body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--code-font);
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+    background: var(--brand-ring);
+}
+
+:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+}
+
+input:focus-visible,
+select:focus-visible {
+    outline: none;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: var(--brand);
+}
+
+input[type="checkbox"] {
+    border: 1.5px solid var(--line-strong);
+    border-radius: 6px;
+    background-color: var(--surface);
+    transition: background-color 140ms var(--ease), border-color 140ms var(--ease), box-shadow 140ms var(--ease);
+}
+
+input[type="checkbox"]:hover {
+    border-color: var(--brand);
+}
+
+input[type="checkbox"]:checked {
+    border-color: var(--brand) !important;
+    background-color: var(--brand) !important;
+}
+
+input[type="checkbox"]:checked::after {
+    border-color: var(--on-brand) !important;
+    color: var(--on-brand) !important;
+}
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+}
+
+/* ---------- 3. CABECERA ---------- */
+.header-flex {
+    border-bottom: 0 !important;
+    margin-bottom: 20px;
+    padding-bottom: 0 !important;
+}
+
+.brand-kicker {
+    margin-bottom: 8px;
+    color: var(--ink-2);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+}
+
+.header-title {
+    max-width: 760px;
+    color: var(--ink);
+    font-family: var(--code-font);
+    font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+}
+
+/* ---------- 4. BOTONES ---------- */
+button {
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    color: var(--ink);
+    font-family: inherit;
+    font-weight: 650;
+    transition: transform 180ms var(--ease), box-shadow 180ms var(--ease),
+        background-color 180ms var(--ease), border-color 180ms var(--ease), color 180ms var(--ease);
+}
+
+button:hover:not(:disabled) {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+    box-shadow: var(--shadow-md);
+    color: var(--ink);
+    transform: translateY(-1px);
+}
+
+button:active:not(:disabled) {
+    box-shadow: var(--shadow-sm);
+    transform: translateY(0);
+}
+
+/* Botón principal */
+#btnGenerarCronograma,
+#btnGenerarCronograma:hover:not(:disabled),
+#header-actions #btnGenerarCronograma,
+#header-actions #btnGenerarCronograma:hover:not(:disabled),
+[data-theme="dark"] #btnGenerarCronograma,
+[data-theme="dark"] #btnGenerarCronograma:hover:not(:disabled),
+[data-theme="dark"] #header-actions #btnGenerarCronograma,
+[data-theme="dark"] #header-actions #btnGenerarCronograma:hover:not(:disabled),
+.time-setting-buttons #btnFijarHorario {
+    border-color: var(--brand) !important;
+    background: var(--brand) !important;
+    box-shadow: var(--shadow-brand);
+    color: var(--on-brand) !important;
+}
+
+#btnGenerarCronograma:hover:not(:disabled),
+#header-actions #btnGenerarCronograma:hover:not(:disabled),
+.time-setting-buttons #btnFijarHorario:hover:not(:disabled) {
+    border-color: var(--brand-hover) !important;
+    background: var(--brand-hover) !important;
+    box-shadow: 0 10px 22px rgb(31 92 77 / 32%);
+}
+
+/* Botones secundarios de la cabecera: neutros y tranquilos */
+#btnExportPDFHeader,
+#btnExportXLSX,
+#btnConfigTerritorios,
+#header-actions #btnExportPDFHeader,
+#header-actions #btnExportXLSX,
+#header-actions #btnConfigTerritorios {
+    border: 1px solid var(--line-strong) !important;
+    background: var(--surface) !important;
+    box-shadow: var(--shadow-sm);
+    color: var(--ink) !important;
+}
+
+#btnExportPDFHeader:hover:not(:disabled),
+#btnExportXLSX:hover:not(:disabled),
+#btnConfigTerritorios:hover:not(:disabled),
+#header-actions #btnExportPDFHeader:hover:not(:disabled),
+#header-actions #btnExportXLSX:hover:not(:disabled),
+#header-actions #btnConfigTerritorios:hover:not(:disabled) {
+    border-color: var(--brand) !important;
+    background: var(--brand-soft) !important;
+    box-shadow: var(--shadow-md);
+    color: var(--brand) !important;
+}
+
+/* "Más acciones" */
+.toolbar-more > summary::after {
+    line-height: 1;
+}
+
+.toolbar-more > summary,
+#header-actions .toolbar-more > summary {
+    box-sizing: border-box;
+    height: 38px;
+    padding: 0 16px;
+    line-height: 1;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    color: var(--ink);
+    transition: transform 180ms var(--ease), box-shadow 180ms var(--ease), border-color 180ms var(--ease), background-color 180ms var(--ease);
+}
+
+.toolbar-more > summary:hover {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+}
+
+.toolbar-more[open] > summary {
+    border-color: var(--brand);
+}
+
+.toolbar-more-menu {
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
+}
+
+.toolbar-more-menu button {
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    box-shadow: none;
+    font-weight: 600;
+}
+
+.toolbar-more-menu button:hover:not(:disabled) {
+    background: var(--brand-soft);
+    box-shadow: none;
+    color: var(--brand);
+    transform: none;
+}
+
+.toolbar-more-menu #btnLimpiarAsignaciones:hover:not(:disabled) {
+    background: var(--rose-soft);
+    color: var(--rose);
+}
+
+/* ---------- 5. CAMPOS ---------- */
+input[type="text"],
+input[type="date"],
+input[type="time"],
+select,
+.hora {
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-field);
+    background-color: var(--surface);
+    color: var(--ink);
+    font-family: inherit;
+    transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease), background-color 160ms var(--ease);
+}
+
+input[type="text"]:hover,
+input[type="date"]:hover,
+input[type="time"]:hover,
+select:hover:not(:disabled),
+.hora:hover {
+    border-color: var(--brand);
+}
+
+input:focus,
+select:focus {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 4px var(--brand-ring);
+}
+
+select,
+.date-range-controls select,
+.date-range-field select,
+#cuerpoTabla td select,
+.cell-item select,
+#cuerpoTabla .cell-item[data-label="L"] .lug-gru-wrapper > select {
+    padding-right: 32px;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: var(--chev) !important;
+    background-position: right 12px center !important;
+    background-repeat: no-repeat !important;
+    background-size: 11px !important;
+    cursor: pointer;
+}
+
+select:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+    opacity: 0.55;
+    cursor: pointer;
+}
+
+[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator,
+[data-theme="dark"] input[type="time"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+}
+
+/* ---------- 6. PANELES ---------- */
+.date-range-panel,
+.schedule-panel,
+.table-container {
+    border: 1px solid var(--line) !important;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    box-shadow: var(--shadow-md);
+}
+
+.date-range-panel,
+.schedule-panel {
+    transition: box-shadow 220ms var(--ease);
+}
+
+.date-range-panel:hover,
+.schedule-panel:hover {
+    box-shadow: 0 8px 24px rgb(23 33 29 / 9%), 0 1px 3px rgb(23 33 29 / 5%);
+}
+
+[data-theme="dark"] .date-range-panel:hover,
+[data-theme="dark"] .schedule-panel:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.date-range-panel summary,
+.schedule-panel summary {
+    color: var(--ink);
+    font-weight: 750;
+}
+
+.date-range-panel summary::after,
+.schedule-panel summary::after {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    margin-left: 12px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-size: 1.1rem;
+    transition: background-color 160ms var(--ease), transform 160ms var(--ease);
+}
+
+.date-range-panel summary:hover::after,
+.schedule-panel summary:hover::after {
+    background: var(--brand);
+    color: var(--on-brand);
+}
+
+.date-range-field label {
+    color: var(--ink-2);
+    font-weight: 650;
+}
+
+details[open] > :not(summary) {
+    animation-duration: 240ms;
+}
+
+/* ---------- 7. TABLA ---------- */
+.table-container {
+    padding: 8px 10px 10px;
+}
+
+table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+thead th {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: var(--surface-2);
+    color: var(--ink-2);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+thead th:first-child {
+    border-radius: 12px 0 0 12px !important;
+}
+
+thead th:last-child {
+    border-radius: 0 12px 12px 0 !important;
+}
+
+#cuerpoTabla td {
+    border-color: var(--line);
+}
+
+/* Sin cebra: una línea suave separa los días y la fila reacciona al pasar el cursor */
+#cuerpoTabla tr:nth-child(even) td,
+#cuerpoTabla tr:nth-child(odd) td {
+    background: transparent;
+    transition: background-color 160ms var(--ease);
+}
+
+#cuerpoTabla tr:not(.week-row):not(.comment-row):hover td {
+    background-color: var(--surface-2);
+}
+
+#cuerpoTabla tr > td:first-child {
+    border-radius: 14px 0 0 14px;
+}
+
+#cuerpoTabla tr > td:last-child {
+    border-radius: 0 14px 14px 0;
+}
+
+#cuerpoTabla td:first-child b {
+    color: var(--ink);
+    font-weight: 750;
+}
+
+.time-text {
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Barra de semana y avisos: la forma redondeada va en la celda, no en la fila */
+#cuerpoTabla tr.week-row,
+#cuerpoTabla tr.comment-row {
+    background: transparent !important;
+}
+
+#cuerpoTabla tr.week-row td {
+    border: 0 !important;
+    border-radius: 14px !important;
+    background: var(--brand-deep) !important;
+    color: #ffffff !important;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+[data-theme="dark"] #cuerpoTabla tr.week-row td {
+    background: var(--brand-deep) !important;
+    color: var(--brand) !important;
+}
+
+#cuerpoTabla tr.week-row td button {
+    color: inherit !important;
+}
+
+#cuerpoTabla tr.comment-row td {
+    border: 0 !important;
+    border-radius: 14px !important;
+    background: var(--rose-soft) !important;
+}
+
+#cuerpoTabla tr.comment-row .comment-cell {
+    padding: 8px 14px !important;
+    color: var(--rose) !important;
+    font-weight: 650;
+    letter-spacing: 0.02em;
+}
+
+/* Quita los "/* ... */" estilo código que rodeaban los avisos */
+.comment-cell::before,
+.comment-cell::after {
+    content: none !important;
+}
+
+#cuerpoTabla tr.week-row td {
+    padding: 8px 14px !important;
+}
+
+#cuerpoTabla tr.week-row td button,
+#cuerpoTabla tr.week-row td button:hover:not(:disabled) {
+    display: inline-grid;
+    width: 24px !important;
+    height: 24px !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    place-items: center;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: rgb(255 255 255 / 16%) !important;
+    box-shadow: none !important;
+    color: inherit !important;
+    transform: none;
+}
+
+#cuerpoTabla tr.week-row td button:hover:not(:disabled) {
+    background: rgb(255 255 255 / 30%) !important;
+}
+
+/* ---------- 8. CELDAS DE LUGAR / TERRITORIO / CONDUCTOR ---------- */
+/* Quitamos la raya gruesa de la izquierda: sobre una forma redondeada dibuja una media luna.
+   El turno se distingue solo por el tono: ámbar = mañana, pizarra = tarde. */
+.turno-m,
+[data-theme="dark"] .turno-m,
+.cell-item.turno-m,
+.cell-item.turno-m[data-label],
+[data-theme="dark"] .cell-item.turno-m[data-label] {
+    border: 0 !important;
+    border-radius: var(--radius-cell) !important;
+    background: var(--am) !important;
+}
+
+.turno-t,
+[data-theme="dark"] .turno-t,
+.cell-item.turno-t,
+.cell-item.turno-t[data-label],
+[data-theme="dark"] .cell-item.turno-t[data-label] {
+    border: 0 !important;
+    border-radius: var(--radius-cell) !important;
+    background: var(--pm) !important;
+}
+
+.turno-m:hover,
+.cell-item.turno-m:hover {
+    background: var(--am-hover) !important;
+}
+
+.turno-t:hover,
+.cell-item.turno-t:hover {
+    background: var(--pm-hover) !important;
+}
+
+.cell-item {
+    padding: 4px;
+    transition: background-color 160ms var(--ease), box-shadow 160ms var(--ease);
+}
+
+.cell-item:hover {
+    box-shadow: var(--shadow-sm);
+}
+
+#cuerpoTabla .cell-item select,
+#cuerpoTabla td select,
+#cuerpoTabla td input[type="text"] {
+    min-height: 34px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+#cuerpoTabla .cell-item select:hover:not(:disabled) {
+    border-color: var(--brand);
+}
+
+#cuerpoTabla .cell-item[data-label="L"] .lug-gru-wrapper > select,
+#cuerpoTabla .cell-item[data-label="L"]:hover .lug-gru-wrapper > select,
+#cuerpoTabla .cell-item[data-label="L"] .lug-gru-wrapper > select:hover {
+    border: 1px solid transparent !important;
+    border-radius: 10px;
+    background-color: var(--surface) !important;
+}
+
+#cuerpoTabla .cell-item[data-label="L"] .lug-gru-wrapper > select:hover {
+    border-color: var(--brand) !important;
+}
+
+/* Fuerza la misma forma en cada bloque, también en móvil */
+#cuerpoTabla .cell-item[data-label="L"],
+#cuerpoTabla .cell-item[data-label="T"],
+#cuerpoTabla .cell-item[data-label="C"],
+#cuerpoTabla .cell-item.turno-m[data-label="L"],
+#cuerpoTabla .cell-item.turno-m[data-label="C"],
+#cuerpoTabla .cell-item.turno-t[data-label="L"],
+#cuerpoTabla .cell-item.turno-t[data-label="C"] {
+    border-radius: var(--radius-cell) !important;
+}
+
+/* Botón "+" de grupos: círculo perfecto */
+#cuerpoTabla .cell-item[data-label="L"] .lug-gru-wrapper > .btn-add-gru {
+    width: 34px !important;
+    min-width: 34px !important;
+    height: 34px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    background: var(--brand) !important;
+    box-shadow: var(--shadow-sm);
+    color: var(--on-brand) !important;
+}
+
+#cuerpoTabla .cell-item[data-label="L"] .lug-gru-wrapper > .btn-add-gru:hover {
+    background: var(--brand-hover) !important;
+    box-shadow: var(--shadow-brand);
+    transform: scale(1.06);
+}
+
+.table-territory-info[data-full="true"] {
+    color: var(--rose);
+}
+
+/* Lo que JavaScript pinta con estilos en línea */
+.fila-extra td {
+    border-color: var(--line);
+}
+
+.btn-delete-note {
+    border-radius: 50% !important;
+}
+
+#cuerpoTabla .cell-item button[style*="red"],
+.fijo-del,
+.event-remove {
+    color: var(--rose) !important;
+}
+
+/* ---------- 9. ACCIONES POR FILA (círculos) ---------- */
+#cuerpoTabla td:last-child .actions-wrapper button {
+    border: 0 !important;
+    border-radius: 50% !important;
+    box-shadow: none;
+    transition: transform 180ms var(--ease), box-shadow 180ms var(--ease), background-color 180ms var(--ease);
+}
+
+#cuerpoTabla td:last-child .actions-wrapper button:hover:not(:disabled) {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px) scale(1.06);
+}
+
+#cuerpoTabla td:last-child .btn-lock,
+#cuerpoTabla td:last-child .btn-week {
+    background: var(--brand-soft) !important;
+    color: var(--brand) !important;
+}
+
+#cuerpoTabla td:last-child .btn-assign {
+    background: var(--ok-soft) !important;
+    color: var(--ok) !important;
+}
+
+#cuerpoTabla td:last-child .btn-note,
+#cuerpoTabla td:last-child .btn-add-gru,
+#cuerpoTabla td:last-child .btn-add-m {
+    background: var(--am) !important;
+    color: var(--am-ink) !important;
+}
+
+#cuerpoTabla td:last-child .btn-time,
+#cuerpoTabla td:last-child .btn-add-t {
+    background: var(--pm) !important;
+    color: var(--pm-ink) !important;
+}
+
+#cuerpoTabla td:last-child .btn-clear-m,
+#cuerpoTabla td:last-child .btn-clear-t {
+    background: var(--rose-soft) !important;
+    color: var(--rose) !important;
+}
+
+/* ---------- 10. VENTANA DE CONFIGURACIÓN ---------- */
+.modal-overlay {
+    backdrop-filter: blur(8px);
+}
+
+.modal-content.settings-modal,
+.modal-content {
+    border: 1px solid var(--line) !important;
+    border-radius: 26px;
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
+}
+
+.modal-content {
+    animation-duration: 260ms;
+}
+
+.modal-header {
+    border-bottom: 1px solid var(--line);
+}
+
+.modal-header h3 {
+    color: var(--ink);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-transform: none;
+}
+
+.modal-header h3::before {
+    content: none;
+}
+
+.btn-close-modal {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    border-radius: 50% !important;
+    background: var(--surface-2);
+    box-shadow: none;
+    color: var(--ink-2);
+}
+
+.btn-close-modal:hover:not(:disabled) {
+    background: var(--rose-soft);
+    box-shadow: none;
+    color: var(--rose);
+    transform: rotate(90deg);
+}
+
+/* Pestañas tipo selector */
+.tabs {
+    padding: 5px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.tab-button {
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    box-shadow: none;
+    color: var(--ink-2);
+    font-weight: 650;
+}
+
+.tab-button:not(.active):hover:not(:disabled) {
+    background: transparent;
+    box-shadow: none;
+    color: var(--ink);
+    transform: none;
+}
+
+.tab-button.active,
+.tab-button.active:hover,
+[data-theme="dark"] .tab-button.active,
+[data-theme="dark"] .tab-button.active:hover {
+    border: 0;
+    background: var(--surface);
+    box-shadow: var(--shadow-md);
+    color: var(--brand);
+    transform: none;
+}
+
+/* Tarjetas dentro de la ventana */
+.view-setting-card,
+.view-setting-card:first-child,
+.view-setting-card:last-child {
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface-2);
+}
+
+.schedule-time-groups .time-group,
+.schedule-time-groups .time-group:nth-child(2) {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface-2);
+}
+
+#vistaPane .schedule-panel {
+    box-shadow: none;
+}
+
+.lb-col,
+.day-config-row label {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease), transform 160ms var(--ease);
+}
+
+.lb-col:hover,
+.day-config-row label:hover {
+    border-color: var(--brand);
+    box-shadow: var(--shadow-sm);
+}
+
+.day-label {
+    border-radius: 12px;
+}
+
+/* Listas: conductores, lugares, territorios, fijos, eventos */
+.participant-list li,
+.ter-config-item,
+.fijo-row,
+.cartas-availability-row,
+.event-item,
+.monthly-group-field {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.participant-list li:hover,
+.ter-config-item:hover,
+.fijo-row:hover,
+.event-item:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .participant-list li:hover,
+    .ter-config-item:hover {
+        box-shadow: var(--shadow-md);
+        transform: translateY(-1px);
+    }
+
+    .tab-button:not(.active):hover,
+    .day-label:hover {
+        transform: none;
+    }
+}
+
+/* Detalles que crea el JS con estilos en línea */
+.ter-config-item details,
+.participant-list li details {
+    border-radius: 12px !important;
+    background: var(--surface-2) !important;
+}
+
+/* Reglas de generación */
+.rules-kicker {
+    color: var(--ink-2);
+    font-size: 0.7rem;
+    font-weight: 650;
+    letter-spacing: 0.12em;
+}
+
+.rule-card {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 200ms var(--ease), border-color 200ms var(--ease);
+}
+
+.rule-card:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-md);
+}
+
+.rule-card > summary {
+    background: transparent;
+}
+
+/* Los números 01–05 no marcan una secuencia: se ocultan */
+.rule-number {
+    display: none !important;
+}
+
+.rule-card-status {
+    border: 0;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-weight: 700;
+}
+
+.rule-card-content {
+    border-top: 1px solid var(--line);
+}
+
+.rule-toggle {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface-2);
+}
+
+/* Etiquetas / chips */
+.tag-container > *,
+.btn-tag {
+    border-radius: 999px;
+}
+
+.ter-usage-info,
+.ter-last-used,
+.settings-help,
+.settings-description {
+    color: var(--ink-2);
+}
+
+.fijo-vacio,
+.event-empty {
+    border-radius: 14px;
+}
+
+.event-validation,
+.aviso {
+    color: var(--rose);
+}
+
+/* ---------- 11. MÓVIL ---------- */
+@media (max-width: 850px) {
+    #header-actions button,
+    #header-actions .toolbar-more > summary {
+        border: 1px solid var(--line-strong);
+        background: var(--surface);
+        color: var(--ink);
+    }
+
+    #cuerpoTabla {
+        --gap-card: 10px;
+    }
+
+    #cuerpoTabla .cell-item {
+        margin-bottom: 6px;
+        padding: 6px 8px;
+    }
+
+    #cuerpoTabla .cell-item::before {
+        border-radius: 50%;
+        background: var(--surface);
+        box-shadow: var(--shadow-sm);
+        color: var(--ink-2);
+    }
+}
+
+@media (max-width: 700px) {
+    .modal-content.settings-modal {
+        border-radius: 26px 26px 0 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    button:hover:not(:disabled),
+    .toolbar-more > summary:hover,
+    .participant-list li:hover,
+    .ter-config-item:hover,
+    .fijo-row:hover,
+    .event-item:hover,
+    #cuerpoTabla td:last-child .actions-wrapper button:hover:not(:disabled),
+    #cuerpoTabla .cell-item[data-label="L"] .lug-gru-wrapper > .btn-add-gru:hover {
+        transform: none !important;
+    }
+}
