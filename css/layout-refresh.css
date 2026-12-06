@@ -1,28 +1,54 @@
 :root {
-    --refresh-teal: #287c78;
-    --refresh-teal-soft: #e2f1ed;
-    --refresh-blue: #5278bd;
-    --refresh-blue-soft: #e9effa;
-    --refresh-violet: #8062ad;
-    --refresh-violet-soft: #f0eafa;
-    --refresh-coral: #bf634f;
-    --refresh-coral-soft: #f8e9e4;
-    --refresh-green: #4b8064;
-    --refresh-green-soft: #e7f1e8;
+    --refresh-teal: #00695c;
+    --refresh-teal-soft: #d7f0ea;
+    --refresh-blue: #1d4ed8;
+    --refresh-blue-soft: #dce8ff;
+    --refresh-week: #1d4ed8;
+    --refresh-violet: #6d28d9;
+    --refresh-violet-soft: #ede3ff;
+    --refresh-coral: #b42318;
+    --refresh-coral-soft: #fee4e2;
+    --refresh-green: #2e7d32;
+    --refresh-green-soft: #e0f2e3;
+    --refresh-amber: #8a4b08;
+    --refresh-amber-soft: #fff0c2;
+    --refresh-morning-bg: #c8f3e7;
+    --refresh-morning-hover: #9ce8d4;
+    --refresh-afternoon-bg: #e7d8ff;
+    --refresh-afternoon-hover: #d1b8ff;
+    --refresh-select-bg: #fffdf8;
+    --refresh-select-hover: #e8f0ff;
+    --refresh-select-outline: #8094b5;
+    --refresh-pill-bg: #1d4ed8;
+    --refresh-pill-text: #fff;
+    --refresh-pill-hover: #00695c;
     --refresh-shadow: 0 12px 32px rgb(65 62 47 / 6%);
 }
 
 [data-theme="dark"] {
-    --refresh-teal: #79c7bc;
-    --refresh-teal-soft: #263d39;
-    --refresh-blue: #9ab5eb;
-    --refresh-blue-soft: #2e3749;
-    --refresh-violet: #bea4e5;
-    --refresh-violet-soft: #3c3349;
-    --refresh-coral: #e39b86;
-    --refresh-coral-soft: #49332f;
-    --refresh-green: #92c7a2;
-    --refresh-green-soft: #2e4033;
+    --refresh-teal: #5eead4;
+    --refresh-teal-soft: #133a35;
+    --refresh-blue: #93c5fd;
+    --refresh-blue-soft: #172d4e;
+    --refresh-week: #1e3a8a;
+    --refresh-violet: #c4b5fd;
+    --refresh-violet-soft: #33264e;
+    --refresh-coral: #fda4af;
+    --refresh-coral-soft: #4a252a;
+    --refresh-green: #86efac;
+    --refresh-green-soft: #1d3a29;
+    --refresh-amber: #fcd34d;
+    --refresh-amber-soft: #493511;
+    --refresh-morning-bg: #0f4857;
+    --refresh-morning-hover: #1a6070;
+    --refresh-afternoon-bg: #36255b;
+    --refresh-afternoon-hover: #4d3479;
+    --refresh-select-bg: #263548;
+    --refresh-select-hover: #334155;
+    --refresh-select-outline: #7189a8;
+    --refresh-pill-bg: #93c5fd;
+    --refresh-pill-text: #10233f;
+    --refresh-pill-hover: #5eead4;
     --refresh-shadow: 0 14px 36px rgb(0 0 0 / 18%);
 }
 
@@ -330,7 +356,7 @@ td {
 }
 
 #cuerpoTabla tr:nth-child(even) td {
-    background: color-mix(in srgb, var(--refresh-blue-soft) 26%, var(--card-bg));
+    background: color-mix(in srgb, var(--refresh-blue-soft) 42%, var(--card-bg));
 }
 
 #cuerpoTabla tr:hover td {
@@ -363,25 +389,143 @@ td {
 }
 
 #cuerpoTabla td:last-child .actions-wrapper button {
-    width: 28px !important;
-    height: 28px !important;
-    min-width: 28px !important;
+    box-sizing: border-box;
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    flex: 0 0 32px;
+    padding: 0 !important;
+    border: 1px solid transparent !important;
+    border-radius: 50% !important;
+    line-height: 1 !important;
+}
+
+#cuerpoTabla td:last-child .btn-lock {
+    border-color: var(--refresh-blue-soft) !important;
+    background: var(--refresh-blue-soft) !important;
+    color: var(--refresh-blue) !important;
+}
+
+#cuerpoTabla td:last-child .btn-assign {
+    border-color: var(--refresh-green-soft) !important;
+    background: var(--refresh-green-soft) !important;
+    color: var(--refresh-green) !important;
+}
+
+#cuerpoTabla td:last-child .btn-note,
+#cuerpoTabla td:last-child .btn-add-gru {
+    border-color: var(--refresh-amber-soft) !important;
+    background: var(--refresh-amber-soft) !important;
+    color: var(--refresh-amber) !important;
+}
+
+#cuerpoTabla td:last-child .btn-time {
+    border-color: var(--refresh-violet-soft) !important;
+    background: var(--refresh-violet-soft) !important;
+    color: var(--refresh-violet) !important;
+}
+
+#cuerpoTabla td:last-child .btn-week {
+    border-color: var(--refresh-blue-soft) !important;
+    background: var(--refresh-blue-soft) !important;
+    color: var(--refresh-blue) !important;
+}
+
+#cuerpoTabla td:last-child .btn-add-m {
+    border-color: var(--refresh-teal-soft) !important;
+    background: var(--refresh-teal-soft) !important;
+    color: var(--refresh-teal) !important;
+}
+
+#cuerpoTabla td:last-child .btn-add-t {
+    border-color: var(--refresh-violet-soft) !important;
+    background: var(--refresh-violet-soft) !important;
+    color: var(--refresh-violet) !important;
+}
+
+#cuerpoTabla td:last-child .btn-clear-m,
+#cuerpoTabla td:last-child .btn-clear-t {
+    border-color: var(--refresh-coral-soft) !important;
+    background: var(--refresh-coral-soft) !important;
+    color: var(--refresh-coral) !important;
 }
 
 .turno-m,
 [data-theme="dark"] .turno-m {
-    border-left-color: var(--refresh-teal);
-    background: var(--refresh-teal-soft);
+    border-left: 4px solid var(--refresh-teal) !important;
+    background: var(--refresh-morning-bg) !important;
+}
+
+.turno-m:hover {
+    background: var(--refresh-morning-hover) !important;
 }
 
 .turno-t,
 [data-theme="dark"] .turno-t {
-    border-left-color: var(--refresh-violet);
-    background: var(--refresh-violet-soft);
+    border-left: 4px solid var(--refresh-violet) !important;
+    background: var(--refresh-afternoon-bg) !important;
+}
+
+.turno-t:hover {
+    background: var(--refresh-afternoon-hover) !important;
+}
+
+#cuerpoTabla .cell-item[data-label="L"] {
+    border-radius: 999px !important;
+}
+
+#cuerpoTabla .cell-item[data-label="L"] .lug-gru-wrapper {
+    display: grid;
+    width: 100%;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+}
+
+#cuerpoTabla .cell-item[data-label="L"] .lug-gru-wrapper > .btn-add-gru {
+    box-sizing: border-box;
+    width: auto !important;
+    min-width: 48px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 12px !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: var(--refresh-pill-bg) !important;
+    color: var(--refresh-pill-text) !important;
+    font-weight: 750;
+}
+
+#cuerpoTabla .cell-item[data-label="L"] .lug-gru-wrapper > .btn-add-gru:hover {
+    background: var(--refresh-pill-hover) !important;
+}
+
+#cuerpoTabla .cell-item[data-label="L"] .lug-gru-wrapper > select {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0 !important;
+    max-width: none;
+    min-height: 34px;
+    height: 34px !important;
+    border-color: var(--refresh-select-outline) !important;
+    border-radius: 999px;
+    background: var(--refresh-select-bg) !important;
+}
+
+#cuerpoTabla .cell-item[data-label="L"]:hover .lug-gru-wrapper > select,
+#cuerpoTabla .cell-item[data-label="L"] .lug-gru-wrapper > select:hover {
+    border-color: var(--refresh-blue) !important;
+    background: var(--refresh-select-hover) !important;
+}
+
+#cuerpoTabla .cell-item[data-label="L"] .gru-container {
+    grid-column: 1 / -1;
+    width: 100%;
 }
 
 #cuerpoTabla tr.week-row {
-    background: var(--refresh-blue);
+    background: var(--refresh-week);
 }
 
 #cuerpoTabla tr.week-row td {
@@ -739,6 +883,14 @@ td {
         border: 1px solid var(--border);
         background: var(--card-bg);
         color: var(--text-main);
+    }
+
+    #cuerpoTabla td:last-child .actions-wrapper button {
+        width: 36px !important;
+        height: 36px !important;
+        min-width: 36px !important;
+        min-height: 36px !important;
+        flex-basis: 36px;
     }
 }
 
