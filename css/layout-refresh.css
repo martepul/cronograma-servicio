@@ -943,15 +943,18 @@ td {
         grid-column: span 2;
     }
 
+    .toolbar-more[open] {
+        grid-column: 1 / -1;
+    }
+
     .toolbar-more > summary {
         height: 100%;
     }
 
     .toolbar-more-menu {
-        top: auto;
-        right: 0;
-        bottom: calc(100% + 8px);
-        width: min(84vw, 320px);
+        position: static;
+        width: auto;
+        margin-top: 8px;
     }
 
     .toolbar-more-menu button {
