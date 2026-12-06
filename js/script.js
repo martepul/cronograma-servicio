@@ -187,6 +187,13 @@
         return new Date(y, m - 1, day);
     };
 
+    const obtenerNombreArchivoPrograma = () => {
+        const fecha = stringToDate(els.fInicio.value);
+        const mes = fecha.toLocaleString('es-ES', { month: 'long' });
+        const mesCapitalizado = mes.charAt(0).toUpperCase() + mes.slice(1);
+        return `Programa de servicio de ${mesCapitalizado} ${fecha.getFullYear()}`;
+    };
+
     const esFechaISOValida = (valor) => {
         if (typeof valor !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
         const [year, month, day] = valor.split('-').map(Number);
@@ -2477,7 +2484,7 @@
         hoja['!pageSetup'] = { paperSize: 9, orientation: 'portrait' };
         const libro = window.XLSX.utils.book_new();
         window.XLSX.utils.book_append_sheet(libro, hoja, 'Cronograma');
-        window.XLSX.writeFile(libro, `Programa_Servicio_${els.fInicio.value}_${els.fFinal.value}.xlsx`);
+        window.XLSX.writeFile(libro, `${obtenerNombreArchivoPrograma()}.xlsx`);
     }
 
     function exportarPDF() {
@@ -2575,7 +2582,7 @@
             margin: { left: 5, right: 5, top: 5, bottom: 5 },
             rowPageBreak: 'avoid'
         });
-        doc.save(`Programa_Servicio.pdf`);
+        doc.save(`${obtenerNombreArchivoPrograma()}.pdf`);
     }
 
     function init() {

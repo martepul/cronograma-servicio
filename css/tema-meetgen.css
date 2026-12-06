@@ -252,7 +252,7 @@ input[type="checkbox"]:checked::after { border-color: var(--pop-contrast); }
 }
 
 /* ---------- Reglas de generación ---------- */
-#reglasPane {
+#reglasPane.active {
     display: grid;
     gap: 12px;
 }
