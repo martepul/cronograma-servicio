@@ -19,7 +19,7 @@
     <script>
         (function () {
             var m = document.querySelector('meta[name="theme-color"]');
-            function u() { m.setAttribute('content', document.documentElement.getAttribute('data-theme') === 'dark' ? '#0E1412' : '#F2F4F1'); }
+            function u() { m.setAttribute('content', document.documentElement.getAttribute('data-theme') === 'dark' ? '#273544' : '#F2F4F1'); }
             u();
             new MutationObserver(u).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
         })();

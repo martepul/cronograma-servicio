@@ -1226,39 +1226,40 @@ td {
 }
 
 [data-theme="dark"] {
-    --brand: #6fd1b4;
-    --brand-hover: #8adfc5;
-    --brand-deep: #1c3a32;
-    --brand-soft: #1b2f2a;
-    --brand-ring: rgb(111 209 180 / 28%);
-    --on-brand: #0c1a16;
+    --brand: #e1b87f;
+    --brand-hover: #edc994;
+    --brand-deep: #355064;
+    --brand-soft: #3a4b5a;
+    --brand-ring: rgb(225 184 127 / 30%);
+    --on-brand: #273544;
 
-    --am: #34290f;
-    --am-hover: #43361a;
-    --am-ink: #e6bd62;
-    --pm: #1b2a3a;
-    --pm-hover: #243649;
-    --pm-ink: #94b8dd;
+    --am: #355064;
+    --am-hover: #41596d;
+    --am-ink: #e1b87f;
+    --pm: #2f4050;
+    --pm-hover: #3a4d5d;
+    --pm-ink: #c2cbd3;
 
     --rose: #ec8a7e;
     --rose-soft: #3a211e;
     --ok: #7fd3a4;
     --ok-soft: #1c3128;
 
-    --canvas: #0e1412;
-    --surface: #161d1a;
-    --surface-2: #1b2320;
-    --ink: #e8eeea;
-    --ink-2: #96a59d;
-    --line: #25302b;
-    --line-strong: #34423b;
+    --canvas: #273544;
+    --surface: #355064;
+    --surface-2: #304252;
+    --ink: #f5f6f7;
+    --ink-2: #c2cbd3;
+    --line: #4a5c6d;
+    --line-strong: #aab5c0;
 
     --shadow-sm: 0 1px 2px rgb(0 0 0 / 40%);
     --shadow-md: 0 6px 18px rgb(0 0 0 / 34%), 0 1px 3px rgb(0 0 0 / 30%);
     --shadow-lg: 0 24px 60px rgb(0 0 0 / 55%), 0 4px 14px rgb(0 0 0 / 35%);
-    --shadow-brand: 0 6px 18px rgb(111 209 180 / 22%);
+    --shadow-brand: 0 6px 18px rgb(225 184 127 / 22%);
     --overlay: rgb(0 0 0 / 62%);
-    --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%2396a59d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E");
+    --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%23C2CBD3' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E");
+    --pop-contrast: var(--on-brand);
 }
 
 /* ---------- 2. BASE ---------- */

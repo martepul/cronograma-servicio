@@ -43,9 +43,11 @@
 }
 
 [data-theme="dark"] {
-    --sand: #8C7558;
-    --terracotta: #D38A6B;
-    --sage: #B0B28F;
+    --sand: #9C754F;
+    --terracotta: #E1B87F;
+    --sage: #8793A1;
+    --truffle: #273544;
+    --copper: #E1B87F;
     --bg: #26261F;
     --card-bg: #323229;
     --card-accent: #414136;
