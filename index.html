@@ -165,7 +165,7 @@
 
                     <div id="conductoresPane" class="tab-pane">
                         <h3>Gestionar Conductores</h3>
-                        <p class="settings-help">Para la asignación automática, marca ancianos y ministeriales: los fines de semana conducen ancianos, y un ministerial conduce una sola vez en el último día de fin de semana del mes. Los conductores fijos por día y turno se configuran en la pestaña “Reglas de generación”.</p>
+                        <p class="settings-help">Para la asignación automática, marca la designación de anciano o ministerial. Los fines de semana conducen ancianos y, si activas la regla correspondiente, también ministeriales. Los conductores fijos por día y turno se configuran en “Reglas de generación”.</p>
                         <input type="text" id="nuevoConductorNombre" placeholder="Nombre...">
                         <button id="btnAgregarConductor">+ Añadir</button>
 
@@ -322,10 +322,43 @@
                             </div>
                         </details>
 
-                        <details class="rule-card" id="panelEventosGeneracion">
+                        <details class="rule-card">
                             <summary>
                                 <span class="rule-card-main">
                                     <span class="rule-number">05</span>
+                                    <span class="rule-card-copy">
+                                        <span class="rule-card-title">Ministeriales en fin de semana</span>
+                                        <span class="rule-card-subtitle">Elige el día y la cantidad de asignaciones mensuales.</span>
+                                    </span>
+                                </span>
+                                <span class="rule-card-status" id="estadoReglaMinisteriales"></span>
+                            </summary>
+                            <div class="rule-card-content">
+                                <label class="rule-toggle">
+                                    <input type="checkbox" id="reglaMinisterialesFinDeSemanaActiva">
+                                    Permitir que ministeriales conduzcan los fines de semana
+                                </label>
+                                <p class="settings-help">Al generar, se elige al azar un ministerial por mes y se le asigna la cantidad de turnos indicada, en el día seleccionado. Las demás asignaciones de fin de semana siguen usando ancianos.</p>
+                                <div class="cartas-availability-heads ministerial-frequency-heads" aria-hidden="true">
+                                    <span>Día</span>
+                                    <span>Asignaciones al mes</span>
+                                </div>
+                                <div class="cartas-availability-row ministerial-frequency-row">
+                                    <select id="diaMinisterialFinDeSemana" aria-label="Día para asignar un ministerial">
+                                        <option value="ultimo">Último día de fin de semana del mes</option>
+                                        <option value="sabado">Sábado</option>
+                                        <option value="domingo">Domingo</option>
+                                        <option value="cualquier">Cualquier día del fin de semana</option>
+                                    </select>
+                                    <input type="number" id="cantidadMinisterialesFinDeSemana" min="1" max="10" step="1" aria-label="Asignaciones mensuales de ministeriales">
+                                </div>
+                            </div>
+                        </details>
+
+                        <details class="rule-card" id="panelEventosGeneracion">
+                            <summary>
+                                <span class="rule-card-main">
+                                    <span class="rule-number">06</span>
                                     <span class="rule-card-copy">
                                         <span class="rule-card-title">Eventos y asambleas</span>
                                         <span class="rule-card-subtitle">Anota el evento y marca las excepciones con servicio.</span>

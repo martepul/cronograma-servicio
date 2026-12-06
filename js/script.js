@@ -145,6 +145,7 @@
             visita: { activa: true, plantilla: 'Visita del superintendente de servicio al {grupo}', gruposPorMes: {} },
             cartas: { activa: true, semanas: [1, 3], dias: [3, 5] },
             finDeSemana: { activa: true, territorios: [] },
+            ministerialesFinDeSemana: { activa: true, dia: 'ultimo', cantidad: 1 },
             fijos: { activa: true, items: FIJOS_POR_DEFECTO() },
             eventos: []
         },
@@ -497,6 +498,20 @@
                             ? getRangoTerritorios().filter(territorio => reglasGuardadas.finDeSemana.territorios.includes(territorio))
                             : state.reglasGeneracion.finDeSemana.territorios
                     },
+                    ministerialesFinDeSemana: (() => {
+                        const regla = reglasGuardadas.ministerialesFinDeSemana || {};
+                        const dia = ['ultimo', 'sabado', 'domingo', 'cualquier'].includes(regla.dia)
+                            ? regla.dia
+                            : state.reglasGeneracion.ministerialesFinDeSemana.dia;
+                        const cantidad = Number.isInteger(regla.cantidad) && regla.cantidad >= 1 && regla.cantidad <= 10
+                            ? regla.cantidad
+                            : state.reglasGeneracion.ministerialesFinDeSemana.cantidad;
+                        return {
+                            activa: regla.activa !== false,
+                            dia,
+                            cantidad: dia === 'ultimo' ? 1 : cantidad
+                        };
+                    })(),
                     fijos: {
                         activa: reglasGuardadas.fijos?.activa !== false,
                         items: Array.isArray(reglasGuardadas.fijos?.items)
@@ -713,6 +728,14 @@
             while (ultimoDia.getDay() !== 0 && ultimoDia.getDay() !== 6) ultimoDia.setDate(ultimoDia.getDate() - 1);
             return fecha.getDate() === ultimoDia.getDate();
         };
+        const reglaMinisteriales = state.reglasGeneracion.ministerialesFinDeSemana;
+        const esDiaMinisterialFinDeSemana = fecha => {
+            if (fecha.getDay() !== 0 && fecha.getDay() !== 6) return false;
+            if (reglaMinisteriales.dia === 'sabado') return fecha.getDay() === 6;
+            if (reglaMinisteriales.dia === 'domingo') return fecha.getDay() === 0;
+            if (reglaMinisteriales.dia === 'cualquier') return true;
+            return esUltimoDiaFinDeSemanaMes(fecha);
+        };
         const esPrimeraOcurrenciaEnMes = fecha => fecha.getDate() <= 7;
         const esUltimaOcurrenciaEnMes = fecha => {
             const siguiente = new Date(fecha);
@@ -750,7 +773,8 @@
                 if (turnoActivo && !state.manuales[id]?.[`cond${turno}`]) {
                     if (fecha.getDay() === 0 || fecha.getDay() === 6) {
                         requiereAncianoFinDeSemana = true;
-                        if (esUltimoDiaFinDeSemanaMes(fecha)) requiereMinisterial = true;
+                        if (reglaMinisteriales.activa && reglaMinisteriales.cantidad > 0 &&
+                            esDiaMinisterialFinDeSemana(fecha)) requiereMinisterial = true;
                     }
                 }
                 const nombre = turnoActivo && !state.manuales[id]?.[`cond${turno}`]
@@ -843,7 +867,8 @@
             });
         });
 
-        const mesesConMinisterial = new Set();
+        const conteoMinisterialesPorMes = new Map();
+        const ministerialElegidoPorMes = new Map();
         const fechasConConductores = new Set([
             ...Object.keys(state.manuales),
             ...Object.keys(state.asignaciones)
@@ -857,8 +882,11 @@
                 if (!nombre) return;
                 const conductor = state.conductores.find(item => item.name === nombre);
                 if (!conductor) return;
-                if (conductor.designacion === 'ministerial' && esUltimoDiaFinDeSemanaMes(dia)) {
-                    mesesConMinisterial.add(fecha.slice(0, 7));
+                if (reglaMinisteriales.activa && conductor.designacion === 'ministerial' &&
+                    esDiaMinisterialFinDeSemana(dia)) {
+                    const mes = fecha.slice(0, 7);
+                    conteoMinisterialesPorMes.set(mes, (conteoMinisterialesPorMes.get(mes) || 0) + 1);
+                    if (!ministerialElegidoPorMes.has(mes)) ministerialElegidoPorMes.set(mes, conductor.name);
                 }
             });
         });
@@ -1052,9 +1080,16 @@
 
                         return turno === 'M' ? c.disponibilidad[diaNum].m : c.disponibilidad[diaNum].t;
                     });
-                    const esUltimoFinde = esFinde && esUltimoDiaFinDeSemanaMes(f);
-                    const ministerialesDesignados = esUltimoFinde && !mesesConMinisterial.has(id.slice(0, 7))
-                        ? state.conductores.filter(c => c.designacion === 'ministerial' && !usadosHoyLug.includes(c.name))
+                    const mesId = id.slice(0, 7);
+                    const ministerialPendiente = reglaMinisteriales.activa &&
+                        esDiaMinisterialFinDeSemana(f) &&
+                        (conteoMinisterialesPorMes.get(mesId) || 0) < reglaMinisteriales.cantidad;
+                    const ministerialDelMes = ministerialElegidoPorMes.get(mesId);
+                    const ministerialesDesignados = ministerialPendiente
+                        ? state.conductores.filter(c =>
+                            c.designacion === 'ministerial' &&
+                            (!ministerialDelMes || c.name === ministerialDelMes) &&
+                            !usadosHoyLug.includes(c.name))
                         : [];
                     const poolCond = esFinde
                         ? (ministerialesDesignados.length > 0
@@ -1062,7 +1097,9 @@
                             : disponibles.filter(c => c.designacion === 'anciano'))
                         : disponibles;
                     const prioritarios = poolCond.filter(c => turno === 'M' ? c.disponibilidad[diaNum].pM : c.disponibilidad[diaNum].pT);
-                    const listaFinal = prioritarios.length > 0 ? prioritarios : poolCond;
+                    const listaFinal = ministerialesDesignados.length > 0
+                        ? ministerialesDesignados
+                        : (prioritarios.length > 0 ? prioritarios : poolCond);
                     const nombreFijo = conductorFijoPara(f, turno);
                     const elegido = nombreFijo
                         ? state.conductores.find(c => normalizarNombre(c.name) === normalizarNombre(nombreFijo))
@@ -1071,8 +1108,11 @@
                     if (elegido) {
                         asig[`cond${turno}`] = elegido.name;
                         usadosHoyLug.push(elegido.name);
-                        if (esUltimoFinde && elegido.designacion === 'ministerial') {
-                            mesesConMinisterial.add(id.slice(0, 7));
+                        if (ministerialPendiente && elegido.designacion === 'ministerial') {
+                            if (!ministerialElegidoPorMes.has(mesId)) {
+                                ministerialElegidoPorMes.set(mesId, elegido.name);
+                            }
+                            conteoMinisterialesPorMes.set(mesId, (conteoMinisterialesPorMes.get(mesId) || 0) + 1);
                         }
                     }
                 }
@@ -1474,6 +1514,9 @@
         const plantillaVisita = document.getElementById('plantillaNotaVisita');
         const gruposPorMes = document.getElementById('gruposVisitaPorMes');
         const cartasActiva = document.getElementById('reglaCartasActiva');
+        const ministerialesActiva = document.getElementById('reglaMinisterialesFinDeSemanaActiva');
+        const diaMinisterial = document.getElementById('diaMinisterialFinDeSemana');
+        const cantidadMinisteriales = document.getElementById('cantidadMinisterialesFinDeSemana');
         if (!visitaActiva || !plantillaVisita || !gruposPorMes || !cartasActiva) return;
 
         const actualizarEstado = (checkbox, statusId) => {
@@ -1528,6 +1571,38 @@
             actualizarEstado(cartasActiva, 'estadoReglaCartas');
             actualizarTodo();
         };
+
+        if (ministerialesActiva && diaMinisterial && cantidadMinisteriales) {
+            ministerialesActiva.checked = reglas.ministerialesFinDeSemana.activa;
+            actualizarEstado(ministerialesActiva, 'estadoReglaMinisteriales');
+            ministerialesActiva.onchange = () => {
+                reglas.ministerialesFinDeSemana.activa = ministerialesActiva.checked;
+                actualizarEstado(ministerialesActiva, 'estadoReglaMinisteriales');
+                actualizarTodo();
+            };
+
+            diaMinisterial.value = reglas.ministerialesFinDeSemana.dia;
+            cantidadMinisteriales.max = diaMinisterial.value === 'ultimo' ? '1' : '10';
+            cantidadMinisteriales.value = String(reglas.ministerialesFinDeSemana.cantidad);
+            diaMinisterial.onchange = () => {
+                reglas.ministerialesFinDeSemana.dia = diaMinisterial.value;
+                cantidadMinisteriales.max = diaMinisterial.value === 'ultimo' ? '1' : '10';
+                if (diaMinisterial.value === 'ultimo') {
+                    reglas.ministerialesFinDeSemana.cantidad = 1;
+                }
+                actualizarTodo();
+            };
+            cantidadMinisteriales.onchange = () => {
+                const cantidad = Number(cantidadMinisteriales.value);
+                const maximo = diaMinisterial.value === 'ultimo' ? 1 : 10;
+                if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > maximo) {
+                    cantidadMinisteriales.value = String(reglas.ministerialesFinDeSemana.cantidad);
+                    return alert(`La cantidad debe ser un número entero entre 1 y ${maximo}.`);
+                }
+                reglas.ministerialesFinDeSemana.cantidad = cantidad;
+                actualizarTodo();
+            };
+        }
 
         const disponibilidadCartas = document.getElementById('cartasDisponibilidad');
         const btnAgregarDiaCartas = document.getElementById('btnAgregarDiaCartas');

@@ -607,6 +607,18 @@ input[type="checkbox"]:checked::after { border-color: var(--pop-contrast); }
     background: var(--bg);
 }
 
+.ministerial-frequency-heads,
+#reglasPane .ministerial-frequency-row {
+    grid-template-columns: minmax(0, 1fr) minmax(110px, 0.4fr);
+}
+
+.ministerial-frequency-row input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+
 .cartas-availability-row select,
 .cartas-availability-row button {
     min-width: 0;
